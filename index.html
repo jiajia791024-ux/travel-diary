@@ -633,9 +633,9 @@ a{color:inherit;}
     <div>
       <button class="back-link" onclick="goTo('home')">← 回到桌面</button>
       <h2 class="module-title brush">運動規劃</h2>
-      <p class="module-sub">飲食運動教練：今日、飲食、訓練、身體與每日紀錄</p>
+      <p class="module-sub">飲食運動教練：今日、飲食、訓練、身體、教練</p>
     </div>
-    <button class="btn btn-primary" onclick="openFitnessLogForm()">+ 新增今日紀錄</button>
+    <button class="btn btn-primary" onclick="fcSwitchTab('diet')">+ 記飲食</button>
   </div>
   <div class="module-body">
     <div id="fitness-people-bar"></div>
@@ -855,7 +855,7 @@ function settingsModalHtml(msg){
     </div>
     <div class="settings-section">
       <div class="settings-section-title">🤖 AI 教練</div>
-      <p class="settings-hint">運動規劃裡每筆紀錄都能按「請教練給建議」，會用你填的 API Key 直接呼叫 Gemini 或 GPT。Key 一樣是存在這台裝置的瀏覽器裡，不會經過任何伺服器；建議申請有額度限制的 Key。模型名稱 Google／OpenAI 偶爾會更新或下架舊版本，如果出現「model not found」之類的錯誤，可以到 ai.google.dev 或 platform.openai.com 查目前可用的模型名稱，填到下面「模型」欄位裡覆蓋預設值。</p>
+      <p class="settings-hint">運動規劃的教練功能會用你填的 API Key 直接呼叫 Gemini 或 GPT。Key 一樣是存在這台裝置的瀏覽器裡，不會經過任何伺服器；建議申請有額度限制的 Key。模型名稱 Google／OpenAI 偶爾會更新或下架舊版本，如果出現「model not found」之類的錯誤，可以到 ai.google.dev 或 platform.openai.com 查目前可用的模型名稱，填到下面「模型」欄位裡覆蓋預設值。</p>
       <div class="field"><label>使用哪一個</label>
         <select id="set-ai-provider">
           <option value="" ${!_appSettings.aiProvider?'selected':''}>尚未選擇</option>
@@ -973,7 +973,7 @@ async function saveEntries(moduleKey, arr){
 
 /* ---- app settings (GitHub sync config) ---- */
 const SETTINGS_KEY = 'app:settings';
-const APP_VERSION = 'v4.5';
+const APP_VERSION = 'v4.6';
 let _appSettings = {};
 let _syncState = 'unset'; // unset | ok | warn | err
 async function getAppSettings(){
@@ -2555,7 +2555,7 @@ function fitnessLogFormHtml(log){
   </div>`;
 }
 function openFitnessLogForm(editId){
-  if(state.fitness.tab !== 'daily'){ state.fitness.tab = 'daily'; renderFitnessModule(); }
+  renderFitnessModule();
   state.fitness.editingLogId = editId || null;
   const p = getActivePerson();
   const log = editId ? p.logs.find(l=>l.id===editId) : null;
@@ -2665,13 +2665,14 @@ function renderFitnessContent(){
   if(!p){ document.getElementById('fitness-content').innerHTML = ''; return; }
   ensureCoach(p);
   renderFitnessTabs();
-  const tab = state.fitness.tab || 'today';
-  if(tab === 'today'){ document.getElementById('fitness-content').innerHTML = fcTodayHtml(p); return; }
+  let tab = state.fitness.tab || 'today';
+  if(!FC_TABS.some(([k]) => k === tab)) tab = 'today'; // v4.6：舊每日紀錄籤已移除，舊狀態回到今日
+  state.fitness.tab = tab;
   if(tab === 'diet'){ document.getElementById('fitness-content').innerHTML = fcDietHtml(p); return; }
   if(tab === 'train'){ document.getElementById('fitness-content').innerHTML = fcTrainHtml(p); return; }
   if(tab === 'body'){ document.getElementById('fitness-content').innerHTML = fcBodyHtml(p); return; }
   if(tab === 'coach'){ document.getElementById('fitness-content').innerHTML = fcCoachHtml(p); return; }
-  renderFitnessDailyContent(p);
+  document.getElementById('fitness-content').innerHTML = fcTodayHtml(p);
 }
 function renderFitnessDailyContent(p){
   const logs = [...(p.logs||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.createdAt||0)-(a.createdAt||0));
@@ -2774,16 +2775,16 @@ function fcAiNoticeHtml(forPhoto){
 }
 
 /* ---- 分頁籤 ---- */
-const FC_TABS = [['today','🏠 今日'],['diet','🍱 飲食'],['train','🏋️ 訓練'],['body','📏 身體'],['coach','💬 教練'],['daily','📒 每日紀錄']];
+const FC_TABS = [['today','🏠 今日'],['diet','🍱 飲食'],['train','🏋️ 訓練'],['body','📏 身體'],['coach','💬 教練']];
 function fcSwitchTab(tab){
-  state.fitness.tab = tab;
+  state.fitness.tab = FC_TABS.some(([k]) => k === tab) ? tab : 'today';
   document.getElementById('fitness-form-slot').innerHTML = '';
   renderFitnessModule();
 }
 function renderFitnessTabs(){
   const el = document.getElementById('fitness-tabs-bar');
   if(!el) return;
-  const cur = state.fitness.tab || 'today';
+  const cur = FC_TABS.some(([k]) => k === state.fitness.tab) ? state.fitness.tab : 'today';
   el.innerHTML = `<div class="fitness-tabs-row">` +
     FC_TABS.map(([k,label]) => `<button class="pill ${k===cur?'pill-active':''}" onclick="fcSwitchTab('${k}')">${label}</button>`).join('') +
     `</div>`;
@@ -3577,7 +3578,7 @@ function fcBodyHtml(person){
     <input type="number" step="0.1" id="${id}" value="${cur !== undefined ? cur : ''}"
       placeholder="${prev !== undefined ? '上次 ' + prev : ''}"></div>`;
   return `<div class="fc-card"><h3>📏 記錄身體數據</h3>
-    <p class="fc-muted">只填有量到的就好，會存進「每日紀錄」的 logs；同一天再存一次會更新當天那筆、不會重複新增，也不會蓋掉當天的飲食／運動欄位。</p>
+    <p class="fc-muted">只填有量到的就好，會存進身體紀錄（沿用既有 logs）；同一天再存一次會更新當天那筆、不會重複新增，也不會蓋掉當天的飲食／運動欄位。</p>
     <div class="fc-grid2" style="margin-top:.7rem;">
       <div class="field"><label>日期</label><input type="date" id="fc-b-date" value="${todayStr()}" max="${todayStr()}"></div>
       ${field('fc-b-weight', '體重（kg）', todayLog.weight, last.weight)}
@@ -3706,7 +3707,7 @@ function fcCoachHtml(person){
     </div>
   </div>`;
   html += `<div class="fc-card"><h3>💬 問教練</h3>
-    <p class="fc-muted">沿用原本的教練聊天，教練會參考目標、最近的每日紀錄與上面的飲食運動統計來回答。</p>
+    <p class="fc-muted">沿用原本的教練聊天，教練會參考目標、最近的身體紀錄與上面的飲食運動統計來回答。</p>
     <button class="btn btn-primary" onclick="openCoachChatModal()">💬 跟${esc(person.name)}的教練聊聊</button>
   </div>`;
   return html;
