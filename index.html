@@ -352,6 +352,11 @@ a{color:inherit;}
 .sync-dot.err{ background:#c0392b; }
 .sync-version{ color:#bbb; font-size:.7rem; }
 .sync-banner{ position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:70; background:var(--white); border-radius:999px; padding:.5rem 1.1rem; font-size:.8rem; box-shadow:0 4px 10px var(--shadow); color:var(--ink-soft); max-width:80vw; text-align:center; }
+.sync-banner-error{ background:#c0392b; color:#fff; font-weight:700; cursor:pointer; border-radius:16px; max-width:min(92vw,560px); line-height:1.5; }
+.sync-compare{ width:100%; border-collapse:collapse; font-size:.82rem; margin:.6rem 0; }
+.sync-compare th,.sync-compare td{ border-bottom:1px dashed #eee0cc; padding:.35rem .3rem; text-align:left; }
+.sync-warn{ background:#fdf0ec; border:1px solid #e8a598; color:#922b21; border-radius:12px; padding:.6rem .8rem; font-size:.85rem; line-height:1.6; margin:.6rem 0; }
+.backup-item{ display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.45rem 0; border-bottom:1px dashed #eee0cc; font-size:.85rem; }
 .settings-section{ margin-bottom:1.2rem; padding-bottom:1.1rem; border-bottom:1px dashed #eee0cc; }
 .settings-section:last-of-type{ border-bottom:none; margin-bottom:.4rem; padding-bottom:0; }
 .settings-section-title{ font-weight:700; margin-bottom:.4rem; font-size:1rem; }
@@ -767,6 +772,7 @@ function showPromptModal(message, defaultValue, onSubmit){
 function openSettingsModal(){
   document.getElementById('settings-modal-content').innerHTML = settingsModalHtml();
   document.getElementById('settings-modal-overlay').classList.remove('hidden');
+  renderBackupList();
 }
 function closeSettingsModal(){ document.getElementById('settings-modal-overlay').classList.add('hidden'); }
 function settingsModalHtml(msg){
@@ -797,6 +803,16 @@ function settingsModalHtml(msg){
       ${msg ? `<div class="settings-status settings-status-msg">${esc(msg)}</div>` : ''}
     </div>
     <div class="settings-section">
+      <div class="settings-section-title">💾 備份與還原</div>
+      <p class="settings-hint">從雲端讀取或匯入前，程式會自動把本機完整資料備份起來（保留最近 3 份，存在這台裝置的瀏覽器裡）。也可以自己匯出 JSON 檔另外保存。</p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="exportJsonBackup()">⬇ 匯出 JSON 備份</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('import-json-file').click()">⬆ 匯入 JSON</button>
+        <input type="file" id="import-json-file" accept="application/json,.json" class="hidden" onchange="importJsonBackup(this)">
+      </div>
+      <div id="backup-list"><p class="settings-hint">備份清單載入中…</p></div>
+    </div>
+    <div class="settings-section">
       <div class="settings-section-title">🤖 AI 教練</div>
       <p class="settings-hint">運動規劃裡每筆紀錄都能按「請教練給建議」，會用你填的 API Key 直接呼叫 Gemini 或 GPT。Key 一樣是存在這台裝置的瀏覽器裡，不會經過任何伺服器；建議申請有額度限制的 Key。模型名稱 Google／OpenAI 偶爾會更新或下架舊版本，如果出現「model not found」之類的錯誤，可以到 ai.google.dev 或 platform.openai.com 查目前可用的模型名稱，填到下面「模型」欄位裡覆蓋預設值。</p>
       <div class="field"><label>使用哪一個</label>
@@ -821,7 +837,7 @@ async function saveAiSettings(){
   _appSettings.aiApiKey = val('set-ai-key').trim();
   _appSettings.aiModel = val('set-ai-model').trim();
   await setAppSettings(_appSettings);
-  document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('AI 設定已儲存。');
+  document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('AI 設定已儲存。'); renderBackupList();
 }
 async function saveGithubSettings(){
   _appSettings.githubToken = val('set-gh-token').trim();
@@ -832,7 +848,7 @@ async function saveGithubSettings(){
   delete _appSettings.githubOwnerRepo;
   await setAppSettings(_appSettings);
   updateSyncStatusBadge();
-  document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('設定已儲存。');
+  document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('設定已儲存。'); renderBackupList();
 }
 function disconnectGithub(){
   showConfirmModal('確定要取消 GitHub 同步連結嗎？（不會刪除 GitHub 上已經同步的資料，只是這台裝置不再自動同步）', async () => {
@@ -840,18 +856,22 @@ function disconnectGithub(){
     await setAppSettings(_appSettings);
     _syncState = 'unset';
     updateSyncStatusBadge();
-    document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('已取消連結。');
+    document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('已取消連結。'); renderBackupList();
   });
 }
 async function doPush(){
   document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('同步中…');
-  try{ await pushToGithub(); document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('已上傳目前資料到 GitHub。'); }
-  catch(e){ document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('上傳失敗：' + e.message); }
+  try{ await pushToGithub(); document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('已合併並上傳資料到 GitHub。'); renderBackupList(); }
+  catch(e){ showSyncError(e, '上傳'); document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('上傳失敗：' + syncErrorMessage(e)); renderBackupList(); }
 }
 async function doPull(){
   document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('下載中…');
-  try{ await pullFromGithub(); location.reload(); }
-  catch(e){ document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('下載失敗：' + e.message); }
+  try{
+    const done = await pullFromGithub({ confirm: true });
+    if(done) location.reload();
+    else { document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('已取消從雲端讀取，本機資料未變更。'); renderBackupList(); }
+  }
+  catch(e){ showSyncError(e, '下載'); document.getElementById('settings-modal-content').innerHTML = settingsModalHtml('下載失敗：' + syncErrorMessage(e)); renderBackupList(); }
 }
 
 function fileToDataURL(file, maxDim, quality){
@@ -912,7 +932,7 @@ async function saveEntries(moduleKey, arr){
 
 /* ---- app settings (GitHub sync config) ---- */
 const SETTINGS_KEY = 'app:settings';
-const APP_VERSION = 'v4.3';
+const APP_VERSION = 'v4.4';
 let _appSettings = {};
 let _syncState = 'unset'; // unset | ok | warn | err
 async function getAppSettings(){
@@ -1168,21 +1188,216 @@ async function buildFullSnapshot(){
   const ledgerSettings = state.ledger.entries !== null ? [ledgerSettingsObj()] : await loadEntries('ledgerSettings');
   return { travel, diary, recipes, books, fitness, todo, songs, ledger, savings, ledgerSettings, updatedAt: Date.now() };
 }
+/* ===================== 同步安全：備份、合併、確認 =====================
+   合併原則（push 與 pull 共用）：
+   - 各模組以 id 合併，本機與雲端獨有的紀錄都保留，不整包覆蓋。
+   - 同 id 兩邊都有：updatedAt/modifiedAt/createdAt 較新者勝；
+     無時間戳或相同時，保留欄位較完整（非空欄位較多、內容較長）者，
+     仍相同則依 prefer（push 偏本機、pull 偏本機，避免雲端舊版蓋掉本機新寫的）。
+   - 刪除同步限制：目前資料沒有刪除墓碑（tombstone），無法分辨「已刪除」
+     與「另一台還沒同步到」，因此合併採「保留不刪」——在一台刪除的紀錄，
+     同步後可能從另一台的舊資料復活。這是刻意取捨：寧可復活、不要遺失。
+     未來若要支援刪除同步，需在刪除時寫入 deletedAt 墓碑再參與合併。 */
+const SYNC_MODULES = ['travel','diary','recipes','books','fitness','todo','songs','ledger','savings','ledgerSettings'];
+const SYNC_MODULE_LABELS = { travel:'旅行', diary:'日記', recipes:'食譜', books:'讀書', fitness:'運動', todo:'待辦', songs:'歌曲', ledger:'記帳', savings:'儲蓄', ledgerSettings:'記帳設定' };
+const BACKUPS_KEY = 'app:backups';
+const MAX_LOCAL_BACKUPS = 3;
+
+function entryTimestamp(e){
+  if(!e || typeof e !== 'object') return 0;
+  const ts = e.updatedAt || e.modifiedAt || e.createdAt;
+  if(typeof ts === 'number' && ts > 0) return ts;
+  if(typeof ts === 'string'){ const n = Date.parse(ts); if(!isNaN(n)) return n; }
+  if(e.date){ const n = Date.parse(e.date); if(!isNaN(n)) return n; }
+  return 0;
+}
+function entryCompleteness(e){
+  if(!e || typeof e !== 'object') return 0;
+  let score = 0;
+  Object.values(e).forEach(v => {
+    if(v === null || v === undefined || v === '') return;
+    if(Array.isArray(v)) score += v.length;
+    else if(typeof v === 'object') score += Object.keys(v).length;
+    else score += 1;
+  });
+  return score * 100000 + JSON.stringify(e).length;
+}
+function mergeEntries(localArr, remoteArr, prefer){
+  const byId = new Map();
+  const noId = [];
+  const seenNoId = new Set();
+  const consider = (entry, side) => {
+    if(!entry || typeof entry !== 'object' || !entry.id){
+      const key = JSON.stringify(entry);
+      if(!seenNoId.has(key)){ seenNoId.add(key); noId.push(entry); }
+      return;
+    }
+    const cur = byId.get(entry.id);
+    if(!cur){ byId.set(entry.id, entry); return; }
+    const curTs = entryTimestamp(cur), newTs = entryTimestamp(entry);
+    if(newTs > curTs){ byId.set(entry.id, entry); return; }
+    if(newTs < curTs) return;
+    const curScore = entryCompleteness(cur), newScore = entryCompleteness(entry);
+    if(newScore > curScore){ byId.set(entry.id, entry); return; }
+    if(newScore === curScore && side === prefer) byId.set(entry.id, entry);
+  };
+  (remoteArr || []).forEach(e => consider(e, 'remote'));
+  (localArr || []).forEach(e => consider(e, 'local'));
+  return [...byId.values(), ...noId];
+}
+function mergeSnapshots(localSnap, remoteSnap, prefer){
+  const merged = {};
+  SYNC_MODULES.forEach(k => { merged[k] = mergeEntries(localSnap && localSnap[k], remoteSnap && remoteSnap[k], prefer || 'local'); });
+  merged.updatedAt = Date.now();
+  return merged;
+}
+function snapshotStats(snap){
+  const stats = {};
+  let total = 0, latest = 0;
+  SYNC_MODULES.forEach(k => {
+    const arr = (snap && Array.isArray(snap[k])) ? snap[k] : [];
+    let modLatest = 0;
+    arr.forEach(e => { const ts = entryTimestamp(e); if(ts > modLatest) modLatest = ts; });
+    stats[k] = { count: arr.length, latest: modLatest };
+    total += arr.length;
+    if(modLatest > latest) latest = modLatest;
+  });
+  return { modules: stats, total, latest, updatedAt: (snap && snap.updatedAt) || 0 };
+}
+function fmtSyncDate(ts){
+  if(!ts) return '無紀錄';
+  const d = new Date(ts);
+  return d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0');
+}
+async function loadLocalBackups(){
+  const raw = await localGet(BACKUPS_KEY);
+  try{ const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; } catch(e){ return []; }
+}
+async function saveLocalBackup(reason){
+  const snapshot = await buildFullSnapshot();
+  let backups = await loadLocalBackups();
+  backups.unshift({ id: uid(), createdAt: Date.now(), reason: reason || '自動備份', snapshot });
+  backups = backups.slice(0, MAX_LOCAL_BACKUPS);
+  let ok = await localSet(BACKUPS_KEY, JSON.stringify(backups));
+  if(!ok && backups.length > 1){ // 容量不足時至少保留最新一份
+    backups = backups.slice(0, 1);
+    ok = await localSet(BACKUPS_KEY, JSON.stringify(backups));
+  }
+  if(!ok) throw new Error('本機備份儲存失敗（瀏覽器容量可能已滿），已停止覆蓋以保護資料。請先匯出 JSON 備份。');
+  return backups[0];
+}
+async function applySnapshotRaw(snap){
+  for(const k of SYNC_MODULES){ await saveEntriesRaw(k, Array.isArray(snap && snap[k]) ? snap[k] : []); }
+}
+async function renderBackupList(){
+  const el = document.getElementById('backup-list');
+  if(!el) return;
+  const backups = await loadLocalBackups();
+  if(!backups.length){ el.innerHTML = '<p class="settings-hint">目前沒有自動備份。第一次從雲端讀取或匯入前會自動建立。</p>'; return; }
+  el.innerHTML = backups.map(b => {
+    const st = snapshotStats(b.snapshot);
+    return `<div class="backup-item"><span>${esc(new Date(b.createdAt).toLocaleString('zh-TW'))}<br><small>${esc(b.reason || '')}・共 ${st.total} 筆</small></span><button class="btn btn-ghost btn-sm" onclick="restoreLocalBackup('${b.id}')">還原這份</button></div>`;
+  }).join('');
+}
+function restoreLocalBackup(backupId){
+  showConfirmModal('確定要還原這份備份嗎？還原前會先把目前資料再自動備份一份，還原後頁面會重新載入。', async () => {
+    try{
+      const backups = await loadLocalBackups();
+      const target = backups.find(b => b.id === backupId);
+      if(!target) throw new Error('找不到這份備份。');
+      await saveLocalBackup('還原前自動備份');
+      await applySnapshotRaw(target.snapshot);
+      location.reload();
+    }catch(e){ showInfoModal('還原失敗：' + e.message); }
+  }, '確定還原');
+}
+async function exportJsonBackup(){
+  const snapshot = await buildFullSnapshot();
+  const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = 'life-diary-backup-' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '-' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function importJsonBackup(input){
+  const file = input.files && input.files[0];
+  input.value = '';
+  if(!file) return;
+  try{
+    const data = JSON.parse(await file.text());
+    if(!data || typeof data !== 'object' || !SYNC_MODULES.some(k => Array.isArray(data[k]))) throw new Error('這個檔案不是生活手記的 JSON 備份。');
+    const localSnap = await buildFullSnapshot();
+    const ok = await confirmMergeDialog(localSnap, data, '匯入 JSON');
+    if(!ok) return;
+    await saveLocalBackup('匯入 JSON 前自動備份');
+    await applySnapshotRaw(mergeSnapshots(localSnap, data, 'local'));
+    location.reload();
+  }catch(e){ showInfoModal('匯入失敗：' + e.message); }
+}
+function confirmMergeDialog(localSnap, remoteSnap, actionLabel){
+  return new Promise(resolve => {
+    const L = snapshotStats(localSnap), R = snapshotStats(remoteSnap);
+    const rows = SYNC_MODULES.map(k =>
+      `<tr><td>${SYNC_MODULE_LABELS[k]}</td><td>本機 ${L.modules[k].count} 筆（最新 ${fmtSyncDate(L.modules[k].latest)}）</td><td>${esc(actionLabel)} ${R.modules[k].count} 筆（最新 ${fmtSyncDate(R.modules[k].latest)}）</td></tr>`).join('');
+    const warnings = [];
+    if(R.total < L.total) warnings.push(`對方總筆數（${R.total}）比本機（${L.total}）少`);
+    if(R.latest && L.latest && R.latest < L.latest) warnings.push(`對方最新紀錄（${fmtSyncDate(R.latest)}）比本機（${fmtSyncDate(L.latest)}）舊`);
+    if(R.modules.diary.latest && L.modules.diary.latest && R.modules.diary.latest < L.modules.diary.latest)
+      warnings.push(`對方日記最新到 ${fmtSyncDate(R.modules.diary.latest)}，本機日記已到 ${fmtSyncDate(L.modules.diary.latest)}`);
+    document.getElementById('generic-modal-content').innerHTML = `
+      <h3 class="brush" style="font-size:1.2rem;margin-bottom:.4rem;">${esc(actionLabel)}前確認</h3>
+      <p style="font-size:.85rem;color:var(--ink-soft);line-height:1.6;">會以「合併」方式進行：兩邊獨有的紀錄都保留，同筆紀錄取較新的，不會整包覆蓋。執行前也會先自動備份本機資料（保留最近 ${MAX_LOCAL_BACKUPS} 份）。</p>
+      ${warnings.length ? `<div class="sync-warn">⚠️ 注意：${warnings.map(esc).join('；')}。合併不會刪除本機獨有的紀錄，但請確認這真的是你要讀取的資料。</div>` : ''}
+      <table class="sync-compare"><tr><th>模組</th><th>本機</th><th>${esc(actionLabel)}</th></tr>${rows}</table>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="sync-merge-yes">合併讀取</button>
+        <button class="btn btn-ghost" id="sync-merge-no">取消</button>
+      </div>`;
+    document.getElementById('generic-modal-overlay').classList.remove('hidden');
+    document.getElementById('sync-merge-yes').onclick = () => { closeGenericModal(); resolve(true); };
+    document.getElementById('sync-merge-no').onclick = () => { closeGenericModal(); resolve(false); };
+  });
+}
+function syncErrorMessage(e){
+  const status = e && e.status;
+  const msg = (e && e.message) || String(e);
+  if(status === 404 || /（404）|\(404\)/.test(msg))
+    return '找不到資料（404）。請檢查 token 的 Repository access 是否有勾選 travel-diary-data，且 Contents 權限為 Read and write；沒勾到的話 GitHub 會回 404。原始訊息：' + msg;
+  if(status === 401 || /（401）/.test(msg)) return 'token 無效或已過期（401），請重新產生 token 後貼回設定。原始訊息：' + msg;
+  if(status === 403 || /（403）/.test(msg)) return '權限不足（403），請確認 token 對 travel-diary-data 有 Contents 的 Read and write 權限。原始訊息：' + msg;
+  return msg;
+}
+function showSyncError(e, context){
+  _syncState = 'err';
+  updateSyncStatusBadge();
+  const el = document.getElementById('sync-banner');
+  el.textContent = '⚠️ 同步' + (context || '') + '失敗：' + syncErrorMessage(e) + '（點此開啟設定）';
+  el.classList.add('sync-banner-error');
+  el.classList.remove('hidden');
+  el.onclick = () => { el.classList.add('hidden'); openSettingsModal(); };
+}
 async function pushToGithub(){
   if(!githubConfigured()) return;
-  const snapshot = await buildFullSnapshot();
-  const content = JSON.stringify(snapshot, null, 2);
   let attempt = 0;
   while(true){
     attempt++;
-    let sha = null;
+    const localSnap = await buildFullSnapshot();
     const existing = await githubGetFile();
-    if(!existing.notFound) sha = existing.sha;
+    let merged = localSnap, sha = null;
+    if(!existing.notFound){
+      sha = existing.sha;
+      let cloudSnap = {};
+      try{ cloudSnap = JSON.parse(existing.content); } catch(e){ cloudSnap = {}; }
+      merged = mergeSnapshots(localSnap, cloudSnap, 'local');
+    }
     try{
-      await githubPutFile(content, sha, '更新生活手記資料');
+      await githubPutFile(JSON.stringify(merged, null, 2), sha, '更新生活手記資料');
+      await applySnapshotRaw(merged); // 雲端獨有的紀錄也補回本機
       break;
     }catch(e){
-      if(e.status === 409 && attempt < 3){ continue; }
+      if(e.status === 409 && attempt < 3) continue; // 重新讀雲端再合併
       throw e;
     }
   }
@@ -1196,29 +1411,32 @@ async function autoPushToGithub(){
   if(_pushInFlight){ _pushQueued = true; return; }
   _pushInFlight = true;
   try{ await pushToGithub(); }
-  catch(e){ _syncState = 'err'; updateSyncStatusBadge(); /* best-effort background sync; surfaced next time the settings panel is opened */ }
+  catch(e){ showSyncError(e, '上傳'); }
   _pushInFlight = false;
   if(_pushQueued){ _pushQueued = false; autoPushToGithub(); }
 }
-async function pullFromGithub(){
+async function pullFromGithub(options){
+  options = options || {};
   if(!githubConfigured()) throw new Error('尚未設定 GitHub 同步。');
   const existing = await githubGetFile();
-  if(existing.notFound) throw new Error('GitHub 上還沒有資料檔，請先按「立即同步」建立一次。');
-  const data = JSON.parse(existing.content);
-  await saveEntriesRaw('travel', data.travel || []);
-  await saveEntriesRaw('diary', data.diary || []);
-  await saveEntriesRaw('recipes', data.recipes || []);
-  await saveEntriesRaw('books', data.books || []);
-  await saveEntriesRaw('fitness', data.fitness || []);
-  await saveEntriesRaw('todo', data.todo || []);
-  await saveEntriesRaw('songs', data.songs || []);
-  await saveEntriesRaw('ledger', data.ledger || []);
-  await saveEntriesRaw('savings', data.savings || []);
-  await saveEntriesRaw('ledgerSettings', data.ledgerSettings || []);
+  if(existing.notFound){
+    const err = new Error('GitHub 讀取失敗（404）：找不到資料檔，或 token 沒有這個 repo 的權限。');
+    err.status = 404;
+    throw err;
+  }
+  const cloudSnap = JSON.parse(existing.content);
+  const localSnap = await buildFullSnapshot();
+  if(options.confirm){
+    const ok = await confirmMergeDialog(localSnap, cloudSnap, '雲端');
+    if(!ok) return false;
+  }
+  await saveLocalBackup(options.confirm ? '從雲端讀取前自動備份' : '開啟時自動同步前備份');
+  await applySnapshotRaw(mergeSnapshots(localSnap, cloudSnap, 'local'));
   _appSettings.lastSyncedAt = Date.now();
   await setAppSettings(_appSettings);
   _syncState = 'ok';
   updateSyncStatusBadge();
+  return true;
 }
 function updateSyncStatusBadge(){
   const dot = document.getElementById('sync-dot');
@@ -1228,7 +1446,7 @@ function updateSyncStatusBadge(){
   if(!dot || !text) return;
   dot.classList.remove('ok','warn','err');
   if(!githubConfigured()){ dot.classList.add('warn'); text.textContent = '尚未設定同步'; return; }
-  if(_syncState === 'err'){ dot.classList.add('err'); text.textContent = '同步失敗'; return; }
+  if(_syncState === 'err'){ dot.classList.add('err'); text.textContent = '同步失敗，點此檢查'; return; }
   if(_appSettings.lastSyncedAt){
     dot.classList.add('ok');
     text.textContent = '已同步 ' + new Date(_appSettings.lastSyncedAt).toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -1240,6 +1458,8 @@ function updateSyncStatusBadge(){
 function showSyncBanner(text, autoHide){
   const el = document.getElementById('sync-banner');
   el.textContent = text;
+  el.classList.remove('sync-banner-error');
+  el.onclick = null;
   el.classList.remove('hidden');
   if(autoHide){ setTimeout(() => { el.classList.add('hidden'); }, 2500); }
 }
@@ -1249,7 +1469,7 @@ const appReadyPromise = (async function initApp(){
   if(githubConfigured()){
     showSyncBanner('🔄 正在同步最新資料…');
     try{ await pullFromGithub(); showSyncBanner('✅ 已同步最新資料', true); }
-    catch(e){ _syncState = 'err'; updateSyncStatusBadge(); showSyncBanner('⚠️ 同步失敗，先使用本機資料', true); }
+    catch(e){ showSyncError(e, '讀取'); }
   }
 })();
 
