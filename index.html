@@ -457,6 +457,43 @@ a{color:inherit;}
 .exercise-row-hint{ font-size:.72rem; color:var(--ink-soft); margin:.35rem 0; }
 .exercise-row-fields{ display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; }
 .exercise-row-fields input{ border:2px solid #ecdfc9; border-radius:10px; padding:.4rem .5rem; font-size:.85rem; width:100%; }
+/* ---------- Fitness coach (v4.5 整合) ---------- */
+.fitness-tabs-row{ display:flex; gap:.45rem; flex-wrap:wrap; margin-bottom:1.1rem; }
+.fc-card{ background:var(--white); border-radius:18px; padding:1.1rem 1.2rem; margin-bottom:1rem; box-shadow:0 4px 12px var(--shadow); }
+.fc-card h3{ margin:0 0 .7rem; font-size:1.05rem; color:var(--fitness-accent-dark); }
+.fc-spread{ display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap; }
+.fc-muted{ color:var(--ink-soft); font-size:.84rem; line-height:1.6; }
+.fc-ring-wrap{ display:flex; gap:1.1rem; align-items:center; flex-wrap:wrap; }
+.fc-ring-num{ font-size:1.7rem; font-weight:800; color:var(--fitness-accent-dark); line-height:1.1; }
+.fc-kv{ display:flex; justify-content:space-between; gap:1rem; padding:.32rem 0; border-bottom:1px dashed #eee0cc; font-size:.9rem; }
+.fc-bar{ height:10px; background:var(--fitness-bg); border-radius:999px; overflow:hidden; margin:.35rem 0 .8rem; }
+.fc-bar i{ display:block; height:100%; border-radius:999px; background:var(--fitness-accent); transition:width .4s; }
+.fc-macro-head{ display:flex; justify-content:space-between; font-size:.88rem; }
+.fc-tip{ background:var(--fitness-bg); border-radius:12px; padding:.7rem .9rem; font-size:.88rem; line-height:1.7; }
+.fc-notice{ background:#fff8ea; border:1px dashed #e6cf8f; border-radius:12px; padding:.7rem .9rem; font-size:.86rem; line-height:1.65; margin-bottom:.8rem; }
+.fc-item{ display:flex; align-items:center; gap:.6rem; padding:.55rem 0; border-bottom:1px dashed #eee0cc; }
+.fc-item:last-child{ border-bottom:none; }
+.fc-grow{ flex:1; min-width:0; }
+.fc-name{ font-weight:700; font-size:.93rem; }
+.fc-grid2{ display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+.fc-grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; }
+@media (max-width:560px){ .fc-grid2{ grid-template-columns:1fr; } .fc-grid3{ grid-template-columns:repeat(2,1fr); } }
+.fc-stat{ background:var(--fitness-bg-2); border:1px solid var(--fitness-bg); border-radius:14px; padding:.7rem .5rem; text-align:center; }
+.fc-stat .v{ font-size:1.25rem; font-weight:800; color:var(--fitness-accent-dark); }
+.fc-stat .k{ font-size:.74rem; color:var(--ink-soft); margin-top:.15rem; line-height:1.4; }
+.fc-food-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:.55rem; max-height:340px; overflow-y:auto; padding-right:.2rem; }
+.fc-food-pick{ text-align:left; background:var(--fitness-bg-2); border:2px solid var(--fitness-bg); border-radius:14px; padding:.55rem .7rem; font-family:inherit; cursor:pointer; }
+.fc-food-pick:hover{ border-color:var(--fitness-accent); }
+.fc-food-pick .n{ font-weight:700; font-size:.9rem; color:var(--ink); }
+.fc-food-pick .m{ font-size:.74rem; color:var(--ink-soft); margin-top:.15rem; }
+.fc-input{ width:100%; border:2px solid #ecdfc9; border-radius:10px; padding:.45rem .6rem; font-size:.9rem; font-family:'Noto Sans TC',sans-serif; background:var(--white); }
+.fc-set-row{ display:grid; grid-template-columns:34px 1fr 1fr 44px; gap:.5rem; align-items:center; margin-bottom:.45rem; }
+.fc-set-check{ width:40px; height:40px; border-radius:50%; border:2px solid var(--fitness-accent); background:var(--white); color:var(--fitness-accent-dark); font-size:1rem; cursor:pointer; }
+.fc-set-check.done{ background:var(--fitness-accent); color:#fff; }
+.fc-timer{ position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:60; background:var(--fitness-accent-dark); color:#fff; border-radius:999px; padding:.55rem .7rem .55rem 1.2rem; display:flex; align-items:center; gap:.6rem; box-shadow:0 8px 24px rgba(0,0,0,.25); font-weight:700; }
+.fc-timer button{ border:none; border-radius:999px; padding:.35rem .8rem; font-weight:700; background:#fff; color:var(--fitness-accent-dark); cursor:pointer; font-family:inherit; }
+.fc-seg{ display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.9rem; }
+
 @media (max-width:480px){ .exercise-row-fields{ grid-template-columns:1fr 1fr; } }
 
 @media (max-width:480px){ .desk-item{ width:44%; min-width:150px; } }
@@ -596,14 +633,18 @@ a{color:inherit;}
     <div>
       <button class="back-link" onclick="goTo('home')">← 回到桌面</button>
       <h2 class="module-title brush">運動規劃</h2>
-      <p class="module-sub">目標、飲食、運動與每日狀態</p>
+      <p class="module-sub">飲食運動教練：今日、飲食、訓練、身體與每日紀錄</p>
     </div>
     <button class="btn btn-primary" onclick="openFitnessLogForm()">+ 新增今日紀錄</button>
   </div>
   <div class="module-body">
     <div id="fitness-people-bar"></div>
+    <div id="fitness-tabs-bar"></div>
     <div id="fitness-form-slot"></div>
     <div id="fitness-content"></div>
+    <div id="fc-timer-bar" class="fc-timer hidden"><span id="fc-timer-text">⏱️ 休息 0:00</span>
+      <button onclick="fcTimerAdd(30)">+30秒</button>
+      <button onclick="fcTimerStop()">跳過</button></div>
   </div>
 </section>
 
@@ -932,7 +973,7 @@ async function saveEntries(moduleKey, arr){
 
 /* ---- app settings (GitHub sync config) ---- */
 const SETTINGS_KEY = 'app:settings';
-const APP_VERSION = 'v4.4';
+const APP_VERSION = 'v4.5';
 let _appSettings = {};
 let _syncState = 'unset'; // unset | ok | warn | err
 async function getAppSettings(){
@@ -1482,7 +1523,7 @@ const state = {
   ledger: { entries: null, savings: [], view: 'month', cursor: localDateStr(new Date()), editingId: null, startDay: 5, expenseCats: null, incomeCats: null, formCats: { expense: [], income: [] } },
   songs: { entries: null, editingId: null, filter: 'all', styleFilter: null },
   todo: { entries: null, activeCategory: null, showDone: false, editingId: null, formSteps: [], formPhotos: [] },
-  fitness: { entries: null, activePersonId: null, editingLogId: null, logFormOpen: false, personFormOpen: false, formMeals: [], formExercises: [], chartMetric: 'weight' },
+  fitness: { entries: null, activePersonId: null, editingLogId: null, logFormOpen: false, personFormOpen: false, formMeals: [], formExercises: [], chartMetric: 'weight', tab: 'today', dietMode: 'quick', dietMeal: null, dietPortion: '1', coachDays: 7, activeWorkout: null, aiFoodItems: null, aiFoodNote: '', aiFoodMeal: null, aiFoodSource: '', profileFormOpen: false, coachAnalysis: '' },
 };
 
 /* ===================== navigation ===================== */
@@ -1499,6 +1540,8 @@ function goTo(view){
     renderTodoModule();
   } else if(view === 'ledger'){
     renderLedgerModule();
+  } else if(view === 'fitness' && state.fitness.entries !== null){
+    renderFitnessModule();
   }
 }
 
@@ -1556,10 +1599,10 @@ async function initModule(moduleKey){
   if(moduleKey === 'fitness'){
     document.getElementById('fitness-content').innerHTML = '<div class="loading-msg">翻頁中…</div>';
     const entries = await loadEntries('fitness');
-    entries.forEach(p => { if(!p.logs) p.logs = []; if(!p.goals) p.goals = {}; });
+    entries.forEach(p => { if(!p.logs) p.logs = []; if(!p.goals) p.goals = {}; ensureCoach(p); });
     state.fitness.entries = entries;
     if(entries.length===0){
-      entries.push({ id: uid(), name: '我', goals: {}, logs: [] });
+      entries.push({ id: uid(), name: '我', goals: {}, logs: [], coach: emptyCoach() });
       await saveEntriesRaw('fitness', entries);
     }
     if(!state.fitness.activePersonId) state.fitness.activePersonId = entries[0].id;
@@ -2301,18 +2344,24 @@ function closeForm(moduleKey){
 
 /* ===================== FITNESS module ===================== */
 function getActivePerson(){ return (state.fitness.entries||[]).find(p=>p.id===state.fitness.activePersonId); }
-async function persistFitness(){ await saveEntries('fitness', state.fitness.entries); }
+async function persistFitness(){
+  (state.fitness.entries || []).forEach(p => ensureCoach(p));
+  const active = getActivePerson();
+  if(active) active.updatedAt = Date.now();
+  await saveEntries('fitness', state.fitness.entries);
+}
 
 function renderFitnessModule(){
   const people = state.fitness.entries || [];
   document.getElementById('fitness-people-bar').innerHTML = `<div class="fitness-people-row">` +
     people.map(p => `<button class="pill ${p.id===state.fitness.activePersonId?'pill-active':''}" onclick="selectFitnessPerson('${p.id}')">${esc(p.name)}</button>`).join('') +
     `<button class="pill pill-add" onclick="addFitnessPerson()">＋ 新增家人</button></div>`;
+  renderFitnessTabs();
   renderFitnessContent();
 }
 function addFitnessPerson(){
   showPromptModal('家人的稱呼？例如：媽媽、老公、女兒', '', async (name) => {
-    const p = { id: uid(), name, goals: {}, logs: [] };
+    const p = { id: uid(), name, goals: {}, logs: [], coach: emptyCoach() };
     state.fitness.entries.push(p);
     state.fitness.activePersonId = p.id;
     await persistFitness();
@@ -2331,6 +2380,9 @@ function deleteFitnessPerson(id){
 function selectFitnessPerson(id){
   state.fitness.activePersonId = id;
   state.fitness.logFormOpen = false; state.fitness.personFormOpen = false; state.fitness.editingLogId = null;
+  state.fitness.activeWorkout = null; state.fitness.aiFoodItems = null;
+  state.fitness.profileFormOpen = false; state.fitness.coachAnalysis = '';
+  fcTimerStop();
   document.getElementById('fitness-form-slot').innerHTML = '';
   renderFitnessModule();
 }
@@ -2503,6 +2555,7 @@ function fitnessLogFormHtml(log){
   </div>`;
 }
 function openFitnessLogForm(editId){
+  if(state.fitness.tab !== 'daily'){ state.fitness.tab = 'daily'; renderFitnessModule(); }
   state.fitness.editingLogId = editId || null;
   const p = getActivePerson();
   const log = editId ? p.logs.find(l=>l.id===editId) : null;
@@ -2610,6 +2663,17 @@ function fitnessLogCardHtml(log){
 function renderFitnessContent(){
   const p = getActivePerson();
   if(!p){ document.getElementById('fitness-content').innerHTML = ''; return; }
+  ensureCoach(p);
+  renderFitnessTabs();
+  const tab = state.fitness.tab || 'today';
+  if(tab === 'today'){ document.getElementById('fitness-content').innerHTML = fcTodayHtml(p); return; }
+  if(tab === 'diet'){ document.getElementById('fitness-content').innerHTML = fcDietHtml(p); return; }
+  if(tab === 'train'){ document.getElementById('fitness-content').innerHTML = fcTrainHtml(p); return; }
+  if(tab === 'body'){ document.getElementById('fitness-content').innerHTML = fcBodyHtml(p); return; }
+  if(tab === 'coach'){ document.getElementById('fitness-content').innerHTML = fcCoachHtml(p); return; }
+  renderFitnessDailyContent(p);
+}
+function renderFitnessDailyContent(p){
   const logs = [...(p.logs||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.createdAt||0)-(a.createdAt||0));
   let html = goalsCardHtml(p);
   if(logs.length===0){
@@ -2618,6 +2682,1054 @@ function renderFitnessContent(){
     html += logs.map(fitnessLogCardHtml).join('');
   }
   document.getElementById('fitness-content').innerHTML = html;
+}
+
+/* ===================== FITNESS coach 整合（v4.5） =====================
+   教練資料掛在每位 person.coach 底下，隨 fitness entries 既有同步（合併）走；
+   原有 goals / logs / coachChat 完全不動，舊資料無 coach 時自動初始化。 */
+function emptyCoach(){
+  return {
+    profile: { age:'', height:'', weight:'', sex:'female', activity:1.375, goalType:'lose' },
+    targets: { kcal:'', protein:'', carb:'', fat:'', water:'' },
+    foods: [], waters: [], workouts: [], plans: []
+  };
+}
+function ensureCoach(person){
+  if(!person) return emptyCoach();
+  if(!person.coach || typeof person.coach !== 'object') person.coach = emptyCoach();
+  const c = person.coach, d = emptyCoach();
+  c.profile = Object.assign({}, d.profile, c.profile || {});
+  if(c.profile.goal && !c.profile.goalType) c.profile.goalType = c.profile.goal;
+  c.targets = Object.assign({}, d.targets, c.targets || {});
+  ['foods','waters','workouts','plans'].forEach(k => { if(!Array.isArray(c[k])) c[k] = []; });
+  return c;
+}
+function fcAlive(arr){ return (arr || []).filter(x => x && !x.deleted); }
+function fcR0(n){ return Math.round(Number(n) || 0); }
+function fcR1(n){ return Math.round((Number(n) || 0) * 10) / 10; }
+/* 目標計算：Mifflin-St Jeor。targets 有填的欄位視為手動調整、覆蓋自動值，留空用自動值。 */
+function fcCalcTargets(person){
+  const c = ensureCoach(person), p = c.profile, o = c.targets;
+  const age = Number(p.age), h = Number(p.height), w = Number(p.weight);
+  if(!age || !h || !w){
+    if(Number(o.kcal) > 0){
+      return { bmr:0, tdee:0, manualOnly:true,
+        kcal:fcR0(o.kcal), protein:fcR0(o.protein), carb:fcR0(o.carb), fat:fcR0(o.fat),
+        water:fcR0(o.water) || 2000, auto:null };
+    }
+    return null;
+  }
+  const bmr = p.sex === 'male' ? 10*w + 6.25*h - 5*age + 5 : 10*w + 6.25*h - 5*age - 161;
+  const tdee = bmr * (Number(p.activity) || 1.375);
+  let kcal = tdee;
+  if(p.goalType === 'lose') kcal = tdee - 400;
+  if(p.goalType === 'gain') kcal = tdee + 250;
+  kcal = Math.max(1200, kcal);
+  const protein = w * (p.goalType === 'maintain' ? 1.4 : 1.8);
+  const fat = kcal * 0.27 / 9;
+  const carb = Math.max(0, (kcal - protein*4 - fat*9) / 4);
+  const water = w * 33;
+  const auto = { kcal:fcR0(kcal), protein:fcR0(protein), carb:fcR0(carb), fat:fcR0(fat), water:fcR0(water) };
+  return { bmr:fcR0(bmr), tdee:fcR0(tdee), manualOnly:false, auto,
+    kcal:fcR0(Number(o.kcal) || auto.kcal), protein:fcR0(Number(o.protein) || auto.protein),
+    carb:fcR0(Number(o.carb) || auto.carb), fat:fcR0(Number(o.fat) || auto.fat),
+    water:fcR0(Number(o.water) || auto.water) };
+}
+function fcDayFoods(person, date){ return fcAlive(ensureCoach(person).foods).filter(f => f.date === date); }
+function fcDayTotals(person, date){
+  const t = { kcal:0, protein:0, carb:0, fat:0 };
+  fcDayFoods(person, date).forEach(f => {
+    t.kcal += Number(f.kcal) || 0; t.protein += Number(f.protein) || 0;
+    t.carb += Number(f.carb) || 0; t.fat += Number(f.fat) || 0;
+  });
+  return t;
+}
+function fcDayWater(person, date){
+  return fcAlive(ensureCoach(person).waters).filter(x => x.date === date)
+    .reduce((s,x) => s + (Number(x.ml) || 0), 0);
+}
+function fcDayWorkouts(person, date){ return fcAlive(ensureCoach(person).workouts).filter(x => x.date === date); }
+function fcDayBurn(person, date){ return fcDayWorkouts(person, date).reduce((s,x) => s + (Number(x.burnKcal) || 0), 0); }
+function fcLatestWeight(person){
+  const logs = (person.logs || []).filter(l => Number(l.weight) > 0)
+    .sort((a,b) => (a.date || '').localeCompare(b.date || ''));
+  if(logs.length) return Number(logs[logs.length-1].weight);
+  return Number(ensureCoach(person).profile.weight) || 0;
+}
+function fcEstimateBurn(person, type, durationMin){
+  const met = { strength:5, cardio:8, hiit:9, yoga:3, walk:3.5, mixed:6 }[type] || 5;
+  const w = fcLatestWeight(person) || 60;
+  return fcR0(met * w * ((Number(durationMin) || 0) / 60));
+}
+function fcDoneSets(w){ return (w.exercises || []).reduce((s,e) => s + (e.sets || []).filter(x => x.done).length, 0); }
+function fcAiReady(){ return !!(_appSettings.aiProvider && _appSettings.aiApiKey); }
+function fcAiNoticeHtml(forPhoto){
+  if(!fcAiReady()){
+    return `<div class="fc-notice">⚠️ 尚未設定 AI：請到右上角 ⚙️ 設定填入 AI 服務（Gemini／GPT）與 API Key 後才能用 AI 功能。在那之前，快速選、手動輸入都不受影響。</div>`;
+  }
+  if(forPhoto && _appSettings.aiProvider !== 'gemini'){
+    return `<div class="fc-notice">⚠️ 照片辨識目前只支援 Google Gemini，你現在設定的是 GPT，所以照片辨識不能用。可以改用「文字換算」（GPT 可用）、快速選或手動輸入；或到 ⚙️ 設定把 AI 服務換成 Gemini。</div>`;
+  }
+  return '';
+}
+
+/* ---- 分頁籤 ---- */
+const FC_TABS = [['today','🏠 今日'],['diet','🍱 飲食'],['train','🏋️ 訓練'],['body','📏 身體'],['coach','💬 教練'],['daily','📒 每日紀錄']];
+function fcSwitchTab(tab){
+  state.fitness.tab = tab;
+  document.getElementById('fitness-form-slot').innerHTML = '';
+  renderFitnessModule();
+}
+function renderFitnessTabs(){
+  const el = document.getElementById('fitness-tabs-bar');
+  if(!el) return;
+  const cur = state.fitness.tab || 'today';
+  el.innerHTML = `<div class="fitness-tabs-row">` +
+    FC_TABS.map(([k,label]) => `<button class="pill ${k===cur?'pill-active':''}" onclick="fcSwitchTab('${k}')">${label}</button>`).join('') +
+    `</div>`;
+}
+
+/* ---- 個人檔案與目標 ---- */
+function fcProfileFormHtml(person){
+  const c = ensureCoach(person), p = c.profile, o = c.targets;
+  const tg = fcCalcTargets(person);
+  const actOpts = [[1.2,'久坐（幾乎不運動）'],[1.375,'輕度（每週運動 1-3 天）'],[1.55,'中度（每週運動 3-5 天）'],[1.725,'高度（每週運動 6-7 天）'],[1.9,'非常高（體力工作／選手）']];
+  const ph = k => (tg && tg.auto) ? ('自動 ' + tg.auto[k]) : '留空自動計算';
+  return `<div class="fc-card">
+    <h3>🌱 ${esc(person.name)}的個人檔案與每日目標</h3>
+    <p class="fc-muted">填年齡、身高、體重後會用 Mifflin-St Jeor 公式自動算基礎代謝（BMR）、每日消耗（TDEE）與熱量／蛋白質／碳水／脂肪／喝水目標。下方目標欄位留空就是用自動值，想自己調整就直接填數字。</p>
+    <div class="fc-grid2" style="margin-top:.7rem;">
+      <div class="field"><label>年齡 *</label><input type="number" id="fc-p-age" value="${esc(p.age)}" placeholder="歲"></div>
+      <div class="field"><label>性別（算基礎代謝用）</label><select id="fc-p-sex">
+        <option value="female" ${p.sex!=='male'?'selected':''}>女</option>
+        <option value="male" ${p.sex==='male'?'selected':''}>男</option></select></div>
+      <div class="field"><label>身高（cm）*</label><input type="number" step="0.1" id="fc-p-height" value="${esc(p.height)}" placeholder="cm"></div>
+      <div class="field"><label>目前體重（kg）*</label><input type="number" step="0.1" id="fc-p-weight" value="${esc(p.weight)}" placeholder="kg"></div>
+      <div class="field"><label>活動量</label><select id="fc-p-activity">
+        ${actOpts.map(([v,l]) => `<option value="${v}" ${Number(p.activity)===v?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label>目標</label><select id="fc-p-goal">
+        <option value="lose" ${p.goalType==='lose'?'selected':''}>減脂（每日 −400 大卡）</option>
+        <option value="maintain" ${p.goalType==='maintain'?'selected':''}>維持體重</option>
+        <option value="gain" ${p.goalType==='gain'?'selected':''}>增肌（每日 +250 大卡）</option></select></div>
+    </div>
+    ${tg && !tg.manualOnly ? `<p class="fc-muted">目前估計：BMR 約 ${tg.bmr} 大卡、TDEE 約 ${tg.tdee} 大卡／天。</p>` : ''}
+    <div class="subtab-h" style="color:var(--fitness-accent-dark);margin-top:.6rem;">每日目標（手動調整，留空＝自動）</div>
+    <div class="fc-grid2">
+      <div class="field"><label>熱量（大卡）</label><input type="number" id="fc-t-kcal" value="${esc(o.kcal)}" placeholder="${ph('kcal')}"></div>
+      <div class="field"><label>蛋白質（g）</label><input type="number" id="fc-t-protein" value="${esc(o.protein)}" placeholder="${ph('protein')}"></div>
+      <div class="field"><label>碳水（g）</label><input type="number" id="fc-t-carb" value="${esc(o.carb)}" placeholder="${ph('carb')}"></div>
+      <div class="field"><label>脂肪（g）</label><input type="number" id="fc-t-fat" value="${esc(o.fat)}" placeholder="${ph('fat')}"></div>
+      <div class="field"><label>喝水（ml）</label><input type="number" id="fc-t-water" value="${esc(o.water)}" placeholder="${ph('water')}"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="fcSaveProfile()">儲存並計算目標</button>
+      ${tg ? `<button class="btn btn-ghost" onclick="state.fitness.profileFormOpen=false;renderFitnessContent();">取消</button>` : ''}
+    </div>
+  </div>`;
+}
+async function fcSaveProfile(){
+  const person = getActivePerson(); if(!person) return;
+  const age = Number(val('fc-p-age')), height = Number(val('fc-p-height')), weight = Number(val('fc-p-weight'));
+  if(!(age >= 5 && age <= 120) || !(height >= 80 && height <= 250) || !(weight >= 20 && weight <= 300)){
+    showInfoModal('請填正確的年齡、身高（cm）與體重（kg），我才能算目標。'); return;
+  }
+  const c = ensureCoach(person);
+  c.profile = { age, height, weight, sex: val('fc-p-sex') || 'female',
+    activity: Number(val('fc-p-activity')) || 1.375, goalType: val('fc-p-goal') || 'lose' };
+  c.targets = { kcal: val('fc-t-kcal'), protein: val('fc-t-protein'), carb: val('fc-t-carb'),
+    fat: val('fc-t-fat'), water: val('fc-t-water') };
+  state.fitness.profileFormOpen = false;
+  await persistFitness();
+  renderFitnessContent();
+  showSyncBanner('✅ 已儲存，目標已更新', true);
+}
+
+/* ---- 今日 ---- */
+function fcRingSvg(pct, over){
+  const size = 132, r = size/2 - 11, circ = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(1, pct || 0));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--fitness-bg)" stroke-width="13"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${over ? '#E2703A' : 'var(--fitness-accent)'}"
+      stroke-width="13" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-p)}"
+      transform="rotate(-90 ${size/2} ${size/2})"/></svg>`;
+}
+function fcMacroBar(label, value, target, unit, color){
+  const pct = target ? Math.min(100, value / target * 100) : 0;
+  return `<div><div class="fc-macro-head"><span>${label}</span>
+    <span class="fc-muted"><b style="color:var(--ink);">${fcR0(value)}</b> / ${target || '—'} ${unit}</span></div>
+    <div class="fc-bar"><i style="width:${pct}%;background:${color};"></i></div></div>`;
+}
+function fcTips(person){
+  const tg = fcCalcTargets(person), date = todayStr();
+  if(!tg) return ['先填個人檔案（年齡、身高、體重），我就能幫你算每日熱量與營養目標 🌱'];
+  const t = fcDayTotals(person, date), water = fcDayWater(person, date), burn = fcDayBurn(person, date);
+  const hour = new Date().getHours(), tips = [];
+  if(t.kcal === 0) tips.push('今天還沒記飲食，吃了什麼就隨手記一下，到「飲食」拍照辨識最快 📸');
+  else {
+    const left = tg.kcal - t.kcal;
+    if(left > 400 && hour >= 18) tips.push(`今天還剩約 ${fcR0(left)} 大卡額度，別餓過頭，補一點蛋白質或蔬菜剛剛好。`);
+    if(left < -200) tips.push(`今天超出目標約 ${fcR0(-left)} 大卡，沒關係，一天不決定成敗，明天回到節奏就好 💪`);
+    if(left >= -200 && left <= 400) tips.push('熱量落在目標附近，節奏抓得很好 ✨');
+    if(tg.protein && t.protein < tg.protein * 0.6 && hour >= 15)
+      tips.push(`蛋白質還差約 ${fcR0(tg.protein - t.protein)}g，下一餐加顆蛋、豆漿或雞胸肉補起來 🥚`);
+  }
+  if(water < tg.water * 0.5 && hour >= 15) tips.push(`喝水目前 ${water}ml，離目標 ${tg.water}ml 還有一段，先喝一杯水吧 💧`);
+  const workouts = fcAlive(ensureCoach(person).workouts);
+  const lastW = workouts.map(w => w.date).sort().pop();
+  if(burn > 0) tips.push(`今天運動消耗約 ${burn} 大卡，記得補水和蛋白質幫助恢復 🏋️`);
+  else if(lastW && addDaysStr(lastW, 3) <= date) tips.push('已經 3 天沒運動紀錄了，今天來個輕鬆的居家課表動一動？');
+  else if(!lastW) tips.push('還沒有訓練紀錄，到「訓練」挑一組推薦課表開始第一練吧 🌸');
+  return tips.slice(0, 3);
+}
+function fcTodayHtml(person){
+  const date = todayStr(), tg = fcCalcTargets(person);
+  const t = fcDayTotals(person, date), water = fcDayWater(person, date), burn = fcDayBurn(person, date);
+  let html = '';
+  if(!tg || state.fitness.profileFormOpen){
+    html += fcProfileFormHtml(person);
+    if(!tg) return html + `<div class="fc-card"><h3>💧 喝水</h3>
+      <p class="fc-muted">目前 ${water} ml（設定檔案後會有專屬目標，先以 2000ml 為參考）</p>
+      ${fcWaterButtonsHtml()}</div>`;
+  }
+  const left = tg.kcal - t.kcal;
+  const deficit = tg.tdee ? (tg.tdee + burn - t.kcal) : null;
+  html += `<div class="fc-card">
+    <div class="fc-spread"><h3 style="margin:0;">🏠 今日（${esc(fmtDate(date))}）</h3>
+      <button class="tiny-link" onclick="state.fitness.profileFormOpen=true;renderFitnessContent();">編輯檔案／目標</button></div>
+    <div class="fc-ring-wrap" style="margin-top:.7rem;">
+      <div style="position:relative;flex:none;">${fcRingSvg(tg.kcal ? t.kcal/tg.kcal : 0, left < 0)}
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <div class="fc-ring-num">${fcR0(Math.abs(left))}</div>
+          <div class="fc-muted">${left >= 0 ? '還可吃（大卡）' : '已超出（大卡）'}</div>
+        </div></div>
+      <div style="flex:1;min-width:180px;">
+        <div class="fc-kv"><span>🎯 每日目標</span><b>${tg.kcal} 大卡</b></div>
+        <div class="fc-kv"><span>🍱 已攝取</span><b>${fcR0(t.kcal)} 大卡</b></div>
+        <div class="fc-kv"><span>🔥 今日消耗（運動）</span><b>${burn} 大卡</b></div>
+        ${deficit !== null
+          ? `<div class="fc-kv"><span>⚖️ 熱量赤字（估計）</span><b>${deficit >= 0 ? '−' : '+'}${fcR0(Math.abs(deficit))} 大卡</b></div>
+             <p class="fc-muted" style="margin:.3rem 0 0;">赤字 = TDEE ${tg.tdee} + 運動消耗 − 攝取（估計值）</p>`
+          : `<p class="fc-muted" style="margin:.3rem 0 0;">目前是手動目標、沒有 TDEE，所以不估赤字；補齊個人檔案就會自動算。</p>`}
+      </div>
+    </div></div>`;
+  html += `<div class="fc-card"><h3>🥗 三大營養素</h3>
+    ${fcMacroBar('蛋白質', t.protein, tg.protein, 'g', 'var(--fitness-accent)')}
+    ${fcMacroBar('碳水化合物', t.carb, tg.carb, 'g', '#E8A33D')}
+    ${fcMacroBar('脂肪', t.fat, tg.fat, 'g', '#C9A227')}
+  </div>`;
+  html += `<div class="fc-card">
+    <div class="fc-spread"><h3 style="margin:0;">💧 喝水</h3>
+      <span class="fc-muted"><b style="color:var(--ink);font-size:1.05rem;">${water}</b> / ${tg.water} ml</span></div>
+    <div class="fc-bar" style="margin-top:.7rem;"><i style="width:${Math.min(100, tg.water ? water/tg.water*100 : 0)}%;background:#5DB4E6;"></i></div>
+    ${fcWaterButtonsHtml()}
+  </div>`;
+  const ws = fcDayWorkouts(person, date);
+  html += `<div class="fc-card"><div class="fc-spread"><h3 style="margin:0;">🏋️ 今日訓練</h3>
+    <button class="tiny-link" onclick="fcSwitchTab('train')">去訓練 ›</button></div>
+    ${ws.length ? ws.map(w => `<div class="fc-item"><div class="fc-grow">
+        <div class="fc-name">${esc(w.name)}</div>
+        <div class="fc-muted">${w.durationMin || 0} 分鐘 · 消耗約 ${w.burnKcal || 0} 大卡 · ${fcDoneSets(w)} 組完成</div>
+      </div><span class="pill pill-active">完成</span></div>`).join('')
+      : `<p class="fc-muted" style="margin:.5rem 0 0;">今天還沒有訓練紀錄，休息也是計畫的一部分 🌙</p>`}
+  </div>`;
+  html += `<div class="fc-card"><h3>💬 教練提示</h3>
+    <div class="fc-tip">${fcTips(person).map(x => '• ' + esc(x)).join('<br>')}</div>
+    <div class="form-actions" style="margin-top:.8rem;">
+      <button class="btn btn-ghost btn-sm" onclick="fcSwitchTab('diet')">🍱 記飲食</button>
+      <button class="btn btn-ghost btn-sm" onclick="fcSwitchTab('coach')">💬 問教練</button>
+    </div></div>`;
+  return html;
+}
+function fcWaterButtonsHtml(){
+  return `<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;">
+    <button class="btn btn-primary btn-sm" onclick="fcAddWater(250)">+250ml</button>
+    <button class="btn btn-primary btn-sm" onclick="fcAddWater(500)">+500ml</button>
+    <button class="btn btn-ghost btn-sm" onclick="fcAddWaterCustom()">自訂</button>
+    <button class="btn btn-ghost btn-sm" onclick="fcUndoWater()">↩ 撤銷一筆</button>
+  </div>`;
+}
+async function fcAddWater(ml){
+  const person = getActivePerson(); if(!person) return;
+  ensureCoach(person).waters.push({ id:uid(), date:todayStr(), ml:fcR0(ml), createdAt:Date.now(), updatedAt:Date.now() });
+  await persistFitness();
+  renderFitnessContent();
+  showSyncBanner('💧 +' + fcR0(ml) + 'ml', true);
+}
+function fcAddWaterCustom(){
+  showPromptModal('喝了多少 ml？', '300', async (v) => {
+    const ml = Number(v);
+    if(!ml || ml <= 0){ showInfoModal('請輸入正確的 ml 數。'); return; }
+    await fcAddWater(ml);
+  });
+}
+async function fcUndoWater(){
+  const person = getActivePerson(); if(!person) return;
+  const list = fcAlive(ensureCoach(person).waters).filter(x => x.date === todayStr())
+    .sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+  if(!list.length){ showInfoModal('今天還沒有喝水紀錄。'); return; }
+  const last = list[list.length-1];
+  last.deleted = true; last.updatedAt = Date.now();
+  await persistFitness();
+  renderFitnessContent();
+  showSyncBanner('已撤銷 ' + last.ml + 'ml', true);
+}
+
+/* ---- 飲食 ---- */
+const COMMON_FOODS_FC =[
+ {name:"白飯",unit:"1碗(200g)",kcal:280,protein:5,carb:62,fat:1},
+ {name:"糙米飯",unit:"1碗(200g)",kcal:260,protein:6,carb:56,fat:2},
+ {name:"地瓜",unit:"1條(150g)",kcal:135,protein:2,carb:31,fat:0},
+ {name:"水煮蛋",unit:"1顆",kcal:75,protein:6.5,carb:0.5,fat:5},
+ {name:"茶葉蛋",unit:"1顆",kcal:80,protein:7,carb:1,fat:5},
+ {name:"雞胸肉",unit:"100g",kcal:120,protein:23,carb:0,fat:2.5},
+ {name:"雞腿排(去皮)",unit:"1份(150g)",kcal:230,protein:30,carb:0,fat:11},
+ {name:"滷雞腿",unit:"1支",kcal:260,protein:28,carb:3,fat:15},
+ {name:"排骨便當",unit:"1個",kcal:850,protein:32,carb:95,fat:38},
+ {name:"雞腿便當",unit:"1個",kcal:800,protein:35,carb:90,fat:33},
+ {name:"滷肉飯",unit:"1碗",kcal:550,protein:14,carb:70,fat:23},
+ {name:"牛肉麵",unit:"1碗",kcal:650,protein:32,carb:75,fat:22},
+ {name:"乾麵",unit:"1碗",kcal:480,protein:13,carb:68,fat:17},
+ {name:"水餃",unit:"10顆",kcal:520,protein:18,carb:58,fat:23},
+ {name:"鍋貼",unit:"10顆",kcal:580,protein:17,carb:55,fat:32},
+ {name:"小籠包",unit:"8顆",kcal:560,protein:20,carb:52,fat:30},
+ {name:"蛋餅",unit:"1份",kcal:320,protein:10,carb:36,fat:15},
+ {name:"飯糰",unit:"1個",kcal:450,protein:11,carb:68,fat:15},
+ {name:"三明治(火腿蛋)",unit:"1份",kcal:340,protein:13,carb:38,fat:14},
+ {name:"漢堡(牛肉)",unit:"1個",kcal:550,protein:26,carb:45,fat:29},
+ {name:"薯條",unit:"中份",kcal:340,protein:4,carb:44,fat:16},
+ {name:"鹽酥雞",unit:"1份(150g)",kcal:450,protein:22,carb:25,fat:30},
+ {name:"滷味拼盤",unit:"1份",kcal:380,protein:24,carb:22,fat:21},
+ {name:"燙青菜",unit:"1盤",kcal:70,protein:3,carb:8,fat:3},
+ {name:"生菜沙拉",unit:"1碗(無醬)",kcal:60,protein:3,carb:9,fat:1},
+ {name:"味噌湯",unit:"1碗",kcal:60,protein:4,carb:6,fat:2},
+ {name:"玉米濃湯",unit:"1碗",kcal:180,protein:5,carb:22,fat:8},
+ {name:"豆漿(無糖)",unit:"400ml",kcal:140,protein:13,carb:8,fat:6},
+ {name:"豆漿(微糖)",unit:"400ml",kcal:190,protein:13,carb:20,fat:6},
+ {name:"鮮奶",unit:"240ml",kcal:150,protein:8,carb:12,fat:8},
+ {name:"希臘優格",unit:"100g",kcal:95,protein:9,carb:4,fat:4},
+ {name:"蛋白粉",unit:"1匙(30g)",kcal:115,protein:24,carb:2,fat:1},
+ {name:"珍珠奶茶(半糖)",unit:"700ml",kcal:520,protein:5,carb:88,fat:16},
+ {name:"紅茶(無糖)",unit:"700ml",kcal:5,protein:0,carb:1,fat:0},
+ {name:"拿鐵",unit:"中杯",kcal:150,protein:8,carb:13,fat:7},
+ {name:"美式咖啡",unit:"中杯",kcal:10,protein:1,carb:1,fat:0},
+ {name:"香蕉",unit:"1根",kcal:105,protein:1,carb:27,fat:0},
+ {name:"蘋果",unit:"1顆",kcal:95,protein:0,carb:25,fat:0},
+ {name:"芭樂",unit:"1顆(200g)",kcal:90,protein:3,carb:18,fat:1},
+ {name:"堅果",unit:"一小把(25g)",kcal:160,protein:5,carb:5,fat:14},
+ {name:"吐司",unit:"1片",kcal:80,protein:3,carb:14,fat:1},
+ {name:"饅頭",unit:"1顆",kcal:230,protein:7,carb:47,fat:2},
+ {name:"包子(肉)",unit:"1顆",kcal:280,protein:10,carb:38,fat:10},
+ {name:"壽司",unit:"8貫",kcal:380,protein:14,carb:62,fat:7},
+ {name:"生魚片",unit:"8片",kcal:150,protein:22,carb:0,fat:6},
+ {name:"火鍋(清湯+肉菜)",unit:"1餐",kcal:650,protein:40,carb:45,fat:32},
+ {name:"烤地瓜+豆漿",unit:"早餐組合",kcal:275,protein:15,carb:39,fat:6},
+ {name:"燕麥片",unit:"40g",kcal:150,protein:5,carb:27,fat:3},
+];
+const FC_MEALS = [['breakfast','🌅 早餐'],['lunch','☀️ 午餐'],['dinner','🌙 晚餐'],['snack','🍪 點心／飲料']];
+function fcMealLabel(k){ const m = FC_MEALS.find(x => x[0] === k); return m ? m[1] : '其他'; }
+function fcGuessMeal(){ const h = new Date().getHours(); return h < 10 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snack'; }
+function fcDietMeal(){ return state.fitness.dietMeal || fcGuessMeal(); }
+function fcDietHtml(person){
+  const date = todayStr(), tg = fcCalcTargets(person), t = fcDayTotals(person, date);
+  const mode = state.fitness.dietMode || 'quick';
+  let html = `<div class="fc-card">
+    <div class="fc-spread"><h3 style="margin:0;">🍱 今日攝取（${esc(fmtDate(date))}）</h3>
+      <span><b style="font-size:1.2rem;">${fcR0(t.kcal)}</b> <span class="fc-muted">/ ${tg ? tg.kcal : '—'} 大卡</span></span></div>
+    <p class="fc-muted" style="margin:.5rem 0 0;">蛋白質 ${fcR0(t.protein)}g · 碳水 ${fcR0(t.carb)}g · 脂肪 ${fcR0(t.fat)}g${tg ? '' : '（先到「今日」設定檔案才有目標可對照）'}</p>
+  </div>`;
+  html += `<div class="fc-card"><h3>➕ 新增飲食</h3>
+    <div class="field"><label>餐別</label><select id="fc-diet-meal" onchange="state.fitness.dietMeal=this.value;">
+      ${FC_MEALS.map(([k,l]) => `<option value="${k}" ${fcDietMeal()===k?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="fc-seg">
+      ${[['quick','⚡ 快速選'],['photo','📸 照片 AI'],['text','✍️ 文字換算'],['manual','📝 手動']]
+        .map(([k,l]) => `<button class="pill ${mode===k?'pill-active':''}" onclick="state.fitness.dietMode='${k}';renderFitnessContent();">${l}</button>`).join('')}
+    </div>
+    ${fcDietAddHtml(mode)}
+    ${state.fitness.aiFoodItems ? fcAiFoodPreviewHtml() : ''}
+  </div>`;
+  const foods = fcDayFoods(person, date);
+  if(!foods.length){
+    html += `<div class="fc-card"><p class="fc-muted" style="text-align:center;padding:1rem 0;">今天還沒有飲食紀錄，用上面的方式記下第一餐吧 🍱</p></div>`;
+  } else {
+    FC_MEALS.forEach(([mk]) => {
+      const list = foods.filter(f => f.meal === mk);
+      if(!list.length) return;
+      const sum = list.reduce((s,f) => s + (Number(f.kcal) || 0), 0);
+      html += `<div class="fc-card"><div class="fc-spread"><h3 style="margin:0;">${fcMealLabel(mk)}</h3>
+        <span class="fc-muted">${fcR0(sum)} 大卡</span></div>` +
+        list.map(f => `<div class="fc-item"><div class="fc-grow">
+            <div class="fc-name">${esc(f.name)} ${f.amount ? `<span class="fc-muted">${esc(f.amount)}</span>` : ''}</div>
+            <div class="fc-muted">蛋白 ${fcR1(f.protein)}g · 碳水 ${fcR1(f.carb)}g · 脂肪 ${fcR1(f.fat)}g${f.source ? ' · ' + esc(f.source) : ''}</div>
+          </div><b>${fcR0(f.kcal)}</b><span class="fc-muted">大卡</span>
+          <button class="tiny-x" title="刪除" onclick="fcDeleteFood('${f.id}')">✕</button></div>`).join('') +
+        `</div>`;
+    });
+    const other = foods.filter(f => !FC_MEALS.some(m => m[0] === f.meal));
+    if(other.length){
+      html += `<div class="fc-card"><h3>其他</h3>` + other.map(f =>
+        `<div class="fc-item"><div class="fc-grow"><div class="fc-name">${esc(f.name)}</div></div>
+          <b>${fcR0(f.kcal)}</b><span class="fc-muted">大卡</span>
+          <button class="tiny-x" title="刪除" onclick="fcDeleteFood('${f.id}')">✕</button></div>`).join('') + `</div>`;
+    }
+  }
+  return html;
+}
+function fcDietAddHtml(mode){
+  if(mode === 'photo'){
+    const canPhoto = fcAiReady() && _appSettings.aiProvider === 'gemini';
+    return `${fcAiNoticeHtml(true)}
+      ${canPhoto ? `<p class="fc-muted">拍下或上傳食物照片，AI 會估計熱量與營養，<b>確認後才存入</b>。照片不會被儲存。</p>` : ''}
+      <input type="file" accept="image/*" id="fc-photo-input" style="display:none" onchange="fcHandlePhoto(this)">
+      <button class="btn btn-primary" ${canPhoto ? '' : 'disabled style="opacity:.45;"'}
+        onclick="document.getElementById('fc-photo-input').click()">📸 拍照／上傳照片辨識</button>
+      <div id="fc-photo-status" style="margin-top:.7rem;"></div>`;
+  }
+  if(mode === 'text'){
+    return `${fcAiNoticeHtml(false)}
+      <p class="fc-muted">用一句話描述吃了什麼，AI 換算營養（例：「一碗牛肉麵加一顆滷蛋，珍奶半糖少冰」），確認後才存入。</p>
+      <div class="field"><textarea id="fc-ai-text" placeholder="例：雞腿便當一個、無糖豆漿一杯"></textarea></div>
+      <button class="btn btn-primary" ${fcAiReady() ? '' : 'disabled style="opacity:.45;"'} onclick="fcAiTextFood(this)">✨ AI 換算</button>
+      <div id="fc-text-status" style="margin-top:.7rem;"></div>`;
+  }
+  if(mode === 'manual'){
+    return `<div class="fc-grid2">
+      <div class="field"><label>食物名稱 *</label><input type="text" id="fc-m-name" placeholder="例：媽媽煮的炒飯"></div>
+      <div class="field"><label>份量描述</label><input type="text" id="fc-m-amount" placeholder="例：1 碗"></div>
+      <div class="field"><label>熱量（大卡）*</label><input type="number" id="fc-m-kcal" placeholder="500"></div>
+      <div class="field"><label>蛋白質（g）</label><input type="number" step="0.1" id="fc-m-protein" placeholder="20"></div>
+      <div class="field"><label>碳水（g）</label><input type="number" step="0.1" id="fc-m-carb" placeholder="60"></div>
+      <div class="field"><label>脂肪（g）</label><input type="number" step="0.1" id="fc-m-fat" placeholder="15"></div>
+    </div>
+    <button class="btn btn-primary" onclick="fcAddManualFood()">➕ 加入紀錄</button>`;
+  }
+  return `<div class="field"><label>份量倍數</label><select id="fc-q-portion" onchange="state.fitness.dietPortion=this.value;">
+      ${[['0.5','半份 ×0.5'],['1','1 份 ×1'],['1.5','×1.5'],['2','2 份 ×2']]
+        .map(([v,l]) => `<option value="${v}" ${String(state.fitness.dietPortion || '1')===v?'selected':''}>${l}</option>`).join('')}
+    </select></div>
+    <div class="field"><input type="text" id="fc-q-search" placeholder="🔍 搜尋台灣常見食物（例：雞胸、珍奶、蛋餅）" oninput="fcFilterFoods(this.value)"></div>
+    <div class="fc-food-grid" id="fc-q-list">${fcQuickFoodListHtml('')}</div>
+    <p class="fc-muted" style="margin-top:.6rem;">營養為台灣常見食物參考值，實際依店家與份量會有差異。</p>`;
+}
+function fcQuickFoodListHtml(q){
+  const list = COMMON_FOODS_FC.filter(f => !q || f.name.includes(String(q).trim()));
+  if(!list.length) return `<p class="fc-muted" style="grid-column:1/-1;text-align:center;padding:.8rem;">找不到，試試手動輸入或文字換算</p>`;
+  return list.map(f => {
+    const i = COMMON_FOODS_FC.indexOf(f);
+    return `<button class="fc-food-pick" onclick="fcAddQuickFood(${i})">
+      <div class="n">${esc(f.name)}</div><div class="m">${esc(f.unit)} · ${f.kcal} 大卡 · 蛋白 ${f.protein}g</div></button>`;
+  }).join('');
+}
+function fcFilterFoods(q){
+  const box = document.getElementById('fc-q-list');
+  if(box) box.innerHTML = fcQuickFoodListHtml(q);
+}
+async function fcPushFood(person, f){
+  f.id = uid(); f.date = f.date || todayStr(); f.createdAt = Date.now(); f.updatedAt = Date.now();
+  ensureCoach(person).foods.push(f);
+  await persistFitness();
+}
+async function fcAddQuickFood(i){
+  const person = getActivePerson(); if(!person) return;
+  const f = COMMON_FOODS_FC[i], p = Number(state.fitness.dietPortion) || 1;
+  await fcPushFood(person, { name:f.name, meal:fcDietMeal(), amount:f.unit + (p !== 1 ? ' ×' + p : ''),
+    kcal:fcR0(f.kcal*p), protein:fcR1(f.protein*p), carb:fcR1(f.carb*p), fat:fcR1(f.fat*p), source:'快速選' });
+  renderFitnessContent();
+  showSyncBanner('✅ 已加入 ' + f.name, true);
+}
+async function fcAddManualFood(){
+  const person = getActivePerson(); if(!person) return;
+  const name = val('fc-m-name').trim(), kcalRaw = val('fc-m-kcal');
+  if(!name || kcalRaw === '' || !(Number(kcalRaw) >= 0)){ showInfoModal('請填食物名稱與熱量。'); return; }
+  await fcPushFood(person, { name, meal:fcDietMeal(), amount:val('fc-m-amount').trim(),
+    kcal:fcR0(kcalRaw), protein:fcR1(val('fc-m-protein')), carb:fcR1(val('fc-m-carb')),
+    fat:fcR1(val('fc-m-fat')), source:'手動' });
+  renderFitnessContent();
+  showSyncBanner('✅ 已加入 ' + name, true);
+}
+function fcDeleteFood(id){
+  const person = getActivePerson(); if(!person) return;
+  const f = ensureCoach(person).foods.find(x => x.id === id);
+  if(!f) return;
+  showConfirmModal('刪除「' + f.name + '」這筆飲食紀錄？', async () => {
+    f.deleted = true; f.updatedAt = Date.now();
+    await persistFitness();
+    renderFitnessContent();
+  }, '確定刪除');
+}
+/* ---- AI 飲食換算（文字走既有 callAiChat；照片需 Gemini inlineData） ---- */
+const FC_FOOD_JSON_PROMPT = '你是台灣營養師。估計食物的營養，只回傳 JSON（不要其他文字、不要 markdown）：\n' +
+  '{"items":[{"name":"食物名稱","amount":"份量描述","kcal":數字,"protein":數字,"carb":數字,"fat":數字}],"note":"一句提醒"}\n' +
+  '規則：kcal 為大卡、protein/carb/fat 為克，皆為數字（可小數）。依台灣常見份量估計，寧可略高估不要低估。看不出食物時 items 回空陣列並在 note 說明。';
+function fcParseAiJson(text){
+  const clean = String(text || '').replace(/```json|```/g, '').trim();
+  try{ return JSON.parse(clean); }catch(e){
+    const m = clean.match(/\{[\s\S]*\}/);
+    if(m) return JSON.parse(m[0]);
+    throw new Error('AI 回傳格式無法解析，請再試一次。');
+  }
+}
+function fcSetAiPreview(items, note, source){
+  state.fitness.aiFoodItems = items || [];
+  state.fitness.aiFoodNote = note || '';
+  state.fitness.aiFoodMeal = fcDietMeal();
+  state.fitness.aiFoodSource = source;
+  renderFitnessContent();
+}
+function fcAiFoodPreviewHtml(){
+  const items = state.fitness.aiFoodItems || [];
+  if(!items.length){
+    return `<div class="fc-notice" style="margin-top:.8rem;">AI 看不出明確食物${state.fitness.aiFoodNote ? '：' + esc(state.fitness.aiFoodNote) : ''}，請換個描述／清楚一點的照片，或用手動輸入。
+      <div style="margin-top:.5rem;"><button class="btn btn-ghost btn-sm" onclick="state.fitness.aiFoodItems=null;renderFitnessContent();">關閉</button></div></div>`;
+  }
+  const tot = items.reduce((s,i) => s + (Number(i.kcal) || 0), 0);
+  return `<div style="margin-top:.9rem;border-top:1px dashed #eee0cc;padding-top:.9rem;">
+    <div class="fc-tip" style="margin-bottom:.8rem;">🤖 AI 估計結果（可逐項修改，確認後才存入）${state.fitness.aiFoodNote ? '<br>' + esc(state.fitness.aiFoodNote) : ''}</div>
+    ${items.map((it,i) => `<div class="fc-grid2" style="margin-bottom:.6rem;">
+      <div class="field"><label>名稱</label><input type="text" id="fc-ai-name-${i}" value="${esc(it.name || '')}"></div>
+      <div class="field"><label>份量</label><input type="text" id="fc-ai-amt-${i}" value="${esc(it.amount || '')}"></div>
+      <div class="field"><label>熱量（大卡）</label><input type="number" id="fc-ai-kcal-${i}" value="${fcR0(it.kcal)}"></div>
+      <div class="field"><label>蛋白質（g）</label><input type="number" step="0.1" id="fc-ai-p-${i}" value="${fcR1(it.protein)}"></div>
+      <div class="field"><label>碳水（g）</label><input type="number" step="0.1" id="fc-ai-c-${i}" value="${fcR1(it.carb)}"></div>
+      <div class="field"><label>脂肪（g）</label><input type="number" step="0.1" id="fc-ai-f-${i}" value="${fcR1(it.fat)}"></div>
+    </div>`).join('')}
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="fcSaveAiFoods()">✅ 存入紀錄（共約 ${fcR0(tot)} 大卡）</button>
+      <button class="btn btn-ghost" onclick="state.fitness.aiFoodItems=null;renderFitnessContent();">取消</button>
+    </div></div>`;
+}
+async function fcSaveAiFoods(){
+  const person = getActivePerson(); if(!person) return;
+  const items = state.fitness.aiFoodItems || [];
+  let n = 0;
+  for(let i = 0; i < items.length; i++){
+    const name = val('fc-ai-name-' + i).trim();
+    if(!name) continue;
+    ensureCoach(person).foods.push({ id:uid(), date:todayStr(), meal:state.fitness.aiFoodMeal || fcDietMeal(),
+      name, amount:val('fc-ai-amt-' + i).trim(), kcal:fcR0(val('fc-ai-kcal-' + i)),
+      protein:fcR1(val('fc-ai-p-' + i)), carb:fcR1(val('fc-ai-c-' + i)), fat:fcR1(val('fc-ai-f-' + i)),
+      source:state.fitness.aiFoodSource || 'AI', createdAt:Date.now(), updatedAt:Date.now() });
+    n++;
+  }
+  state.fitness.aiFoodItems = null;
+  if(n) await persistFitness();
+  renderFitnessContent();
+  if(n) showSyncBanner('✅ 已存入 ' + n + ' 項食物', true);
+}
+async function fcAiTextFood(btn){
+  const text = val('fc-ai-text').trim();
+  if(!text){ showInfoModal('先描述你吃了什麼。'); return; }
+  if(btn){ btn.disabled = true; btn.textContent = 'AI 換算中…'; }
+  try{
+    const out = await callAiChat([{ role:'user', text: FC_FOOD_JSON_PROMPT + '\n\n使用者描述：' + text }]);
+    const j = fcParseAiJson(out);
+    fcSetAiPreview(j.items, j.note, '文字AI');
+  }catch(e){
+    const box = document.getElementById('fc-text-status');
+    if(box) box.innerHTML = `<div class="fc-notice">⚠️ ${esc(e.message)}</div>`;
+    if(btn){ btn.disabled = false; btn.textContent = '✨ AI 換算'; }
+  }
+}
+function fcCompressImageB64(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 1024; let w = img.width, h = img.height;
+      if(w > max || h > max){ const s = max / Math.max(w, h); w = fcR0(w*s); h = fcR0(h*s); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('照片讀取失敗，請換一張。')); };
+    img.src = url;
+  });
+}
+async function fcHandlePhoto(inputEl){
+  const file = inputEl.files && inputEl.files[0];
+  inputEl.value = '';
+  if(!file) return;
+  const box = document.getElementById('fc-photo-status');
+  if(box) box.innerHTML = `<p class="fc-muted" style="text-align:center;">🤖 AI 辨識中…</p>`;
+  try{
+    if(_appSettings.aiProvider !== 'gemini' || !_appSettings.aiApiKey)
+      throw new Error('照片辨識需要 Gemini API Key，請到 ⚙️ 設定確認，或改用文字換算／手動輸入。');
+    const b64 = await fcCompressImageB64(file);
+    const model = _appSettings.aiModel || 'gemini-3.8-flash';
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+      encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(_appSettings.aiApiKey);
+    const res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ contents:[{ role:'user', parts:[
+        { text: FC_FOOD_JSON_PROMPT + '\n\n請辨識照片中的食物與份量。' },
+        { inlineData:{ mimeType:'image/jpeg', data:b64 } }
+      ] }] }) });
+    if(!res.ok){
+      const t = await res.text().catch(() => '');
+      throw new Error('AI 回應失敗（' + res.status + '）' + t.slice(0, 150));
+    }
+    const json = await res.json();
+    const parts = json.candidates && json.candidates[0] && json.candidates[0].content &&
+      json.candidates[0].content.parts;
+    const text = parts ? parts.map(p => p.text || '').join('') : '';
+    if(!text) throw new Error('Gemini 沒有回傳內容，可能被安全過濾，請換張照片再試。');
+    const j = fcParseAiJson(text);
+    fcSetAiPreview(j.items, j.note, '照片AI');
+  }catch(e){
+    const b2 = document.getElementById('fc-photo-status');
+    if(b2) b2.innerHTML = `<div class="fc-notice">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+
+/* ---- 訓練 ---- */
+const FC_TEMPLATES =[
+ {name:"🌸 全身基礎（新手友善）",type:"strength",desc:"約 40 分鐘 · 啞鈴或徒手",exercises:[
+   {name:"深蹲",sets:3,reps:12,weight:""},{name:"伏地挺身（可跪姿）",sets:3,reps:10,weight:""},
+   {name:"啞鈴划船",sets:3,reps:12,weight:""},{name:"臀橋",sets:3,reps:15,weight:""},
+   {name:"棒式",sets:3,reps:30,weight:""}]},
+ {name:"💪 上半身力量",type:"strength",desc:"約 50 分鐘 · 胸背肩手臂",exercises:[
+   {name:"臥推 / 伏地挺身",sets:4,reps:10,weight:""},{name:"啞鈴划船",sets:4,reps:12,weight:""},
+   {name:"肩推",sets:3,reps:12,weight:""},{name:"二頭彎舉",sets:3,reps:12,weight:""},
+   {name:"三頭下壓 / 椅子撐體",sets:3,reps:12,weight:""}]},
+ {name:"🦵 下半身＋臀腿",type:"strength",desc:"約 50 分鐘 · 腿與臀",exercises:[
+   {name:"深蹲",sets:4,reps:12,weight:""},{name:"羅馬尼亞硬舉",sets:3,reps:12,weight:""},
+   {name:"弓箭步",sets:3,reps:10,weight:""},{name:"臀推",sets:3,reps:12,weight:""},
+   {name:"站姿提踵",sets:3,reps:15,weight:""}]},
+ {name:"🏠 居家無器材燃脂",type:"hiit",desc:"約 25 分鐘 · 不用器材",exercises:[
+   {name:"開合跳",sets:3,reps:40,weight:""},{name:"徒手深蹲",sets:3,reps:15,weight:""},
+   {name:"登山者",sets:3,reps:30,weight:""},{name:"臀橋",sets:3,reps:15,weight:""},
+   {name:"棒式",sets:3,reps:40,weight:""}]},
+ {name:"🧘 核心＋伸展放鬆",type:"yoga",desc:"約 20 分鐘 · 恢復日",exercises:[
+   {name:"死蟲式",sets:3,reps:10,weight:""},{name:"鳥狗式",sets:3,reps:10,weight:""},
+   {name:"側棒式（每邊）",sets:2,reps:30,weight:""},{name:"貓牛式伸展",sets:2,reps:10,weight:""},
+   {name:"嬰兒式放鬆",sets:1,reps:60,weight:""}]},
+ {name:"🚶 有氧快走",type:"cardio",desc:"30–45 分鐘 · 微喘能說話的速度",exercises:[
+   {name:"快走 / 慢跑",sets:1,reps:30,weight:""}]},
+];
+const FC_TYPE_LABEL = { strength:'肌力', cardio:'有氧', hiit:'HIIT', yoga:'瑜珈伸展', walk:'步行', mixed:'混合' };
+function fcWeekStats(person){
+  const today = todayStr(), from = addDaysStr(today, -6);
+  const ws = fcAlive(ensureCoach(person).workouts).filter(w => w.date >= from && w.date <= today);
+  return { count:ws.length,
+    minutes:ws.reduce((s,w) => s + (Number(w.durationMin) || 0), 0),
+    burn:ws.reduce((s,w) => s + (Number(w.burnKcal) || 0), 0),
+    sets:ws.reduce((s,w) => s + fcDoneSets(w), 0) };
+}
+function fcTrainHtml(person){
+  const todayWs = fcDayWorkouts(person, todayStr());
+  const wk = fcWeekStats(person);
+  let html = '';
+  if(state.fitness.activeWorkout) html += fcActiveWorkoutHtml();
+  html += `<div class="fc-card"><h3>📊 今日／本週訓練統計</h3>
+    <div class="fc-grid3">
+      <div class="fc-stat"><div class="v">${todayWs.length}</div><div class="k">今日次數</div></div>
+      <div class="fc-stat"><div class="v">${todayWs.reduce((s,w) => s + (Number(w.durationMin) || 0), 0)}</div><div class="k">今日分鐘</div></div>
+      <div class="fc-stat"><div class="v">${fcDayBurn(person, todayStr())}</div><div class="k">今日消耗大卡</div></div>
+      <div class="fc-stat"><div class="v">${wk.count}</div><div class="k">近 7 天次數</div></div>
+      <div class="fc-stat"><div class="v">${wk.minutes}</div><div class="k">近 7 天分鐘</div></div>
+      <div class="fc-stat"><div class="v">${wk.burn}</div><div class="k">近 7 天消耗大卡 · ${wk.sets} 組</div></div>
+    </div></div>`;
+  if(!state.fitness.activeWorkout){
+    html += `<div class="fc-card"><h3>🌸 推薦課表</h3>` +
+      FC_TEMPLATES.map((t,i) => `<div class="fc-item"><div class="fc-grow">
+          <div class="fc-name">${esc(t.name)}</div>
+          <div class="fc-muted">${esc(t.desc)} · ${t.exercises.length} 個動作：${t.exercises.map(e => esc(e.name)).join('、')}</div>
+        </div><button class="btn btn-primary btn-sm" onclick="fcStartTemplate(${i})">開始</button></div>`).join('') +
+      `</div>`;
+    const plans = fcAlive(ensureCoach(person).plans);
+    html += `<div class="fc-card"><h3>📋 我的自訂課表</h3>` +
+      (plans.length ? plans.map(p => `<div class="fc-item"><div class="fc-grow">
+          <div class="fc-name">${esc(p.name)}</div>
+          <div class="fc-muted">${FC_TYPE_LABEL[p.type] || ''} · ${(p.exercises || []).length} 個動作</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="fcStartPlan('${p.id}')">開始</button>
+        <button class="tiny-x" title="刪除課表" onclick="fcDeletePlan('${p.id}')">✕</button></div>`).join('')
+        : `<p class="fc-muted">還沒有自訂課表，用下面表單把常做的動作存起來。</p>`) +
+      `<div class="fc-grid2" style="margin-top:.8rem;">
+        <div class="field"><label>課表名稱</label><input type="text" id="fc-pl-name" placeholder="例：我的臀腿日"></div>
+        <div class="field"><label>類型</label><select id="fc-pl-type">
+          ${Object.keys(FC_TYPE_LABEL).map(k => `<option value="${k}">${FC_TYPE_LABEL[k]}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>動作（一行一個，格式：名稱 組x次，例：深蹲 4x12）</label>
+        <textarea id="fc-pl-ex" placeholder="深蹲 3x12&#10;伏地挺身 3x10&#10;臀橋 3x15"></textarea></div>
+      <button class="btn btn-ghost btn-sm" onclick="fcSavePlan()">💾 存成自訂課表</button>
+    </div>`;
+    html += `<div class="fc-card"><h3>➕ 手動新增運動</h3>
+      <div class="fc-grid2">
+        <div class="field"><label>名稱 *</label><input type="text" id="fc-w-name" placeholder="例：快走、游泳、瑜珈"></div>
+        <div class="field"><label>日期</label><input type="date" id="fc-w-date" value="${todayStr()}" max="${todayStr()}"></div>
+        <div class="field"><label>類型</label><select id="fc-w-type">
+          ${Object.keys(FC_TYPE_LABEL).map(k => `<option value="${k}">${FC_TYPE_LABEL[k]}</option>`).join('')}</select></div>
+        <div class="field"><label>分鐘數 *</label><input type="number" id="fc-w-min" placeholder="30"></div>
+        <div class="field"><label>消耗大卡（留空自動估）</label><input type="number" id="fc-w-burn" placeholder="自動估計"></div>
+      </div>
+      <button class="btn btn-primary" onclick="fcAddManualWorkout()">➕ 加入紀錄</button>
+    </div>`;
+  }
+  const hist = fcAlive(ensureCoach(person).workouts).slice()
+    .sort((a,b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 20);
+  html += `<div class="fc-card"><h3>🗂️ 訓練歷史</h3>` +
+    (hist.length ? hist.map(w => `<div class="fc-item"><div class="fc-grow">
+        <div class="fc-name">${esc(w.name)} <span class="fc-muted">${FC_TYPE_LABEL[w.type] || '訓練'}</span></div>
+        <div class="fc-muted">${esc(fmtDate(w.date))} · ${w.durationMin || 0} 分鐘 · 約 ${w.burnKcal || 0} 大卡 · ${fcDoneSets(w)} 組完成</div>
+        ${(w.exercises || []).length ? `<div class="fc-muted">${w.exercises.map(e =>
+          esc(e.name) + '：' + (e.sets || []).filter(s => s.done)
+            .map(s => (s.weight ? s.weight + 'kg×' : '') + s.reps).join('、'))
+          .filter(x => !x.endsWith('：')).join('；') || '（無完成組）'}</div>` : ''}
+      </div><button class="tiny-x" title="刪除" onclick="fcDeleteWorkout('${w.id}')">✕</button></div>`).join('')
+      : `<p class="fc-muted" style="text-align:center;padding:1rem 0;">還沒有訓練紀錄，挑一組推薦課表開始第一練吧 🏋️</p>`) +
+    `</div>`;
+  return html;
+}
+function fcStartWorkoutFrom(tpl){
+  state.fitness.activeWorkout = {
+    name: String(tpl.name || '訓練').replace(/^[^\w\u4e00-\u9fff]+/, ''),
+    type: tpl.type || 'strength', startedAt: Date.now(),
+    exercises: (tpl.exercises || []).map(e => ({ name:e.name,
+      sets: Array.from({ length:Number(e.sets) || 3 },
+        () => ({ weight:e.weight || '', reps:e.reps || '', done:false })) }))
+  };
+  renderFitnessContent();
+  showSyncBanner('🏋️ 開始訓練，加油！', true);
+}
+function fcStartTemplate(i){ fcStartWorkoutFrom(FC_TEMPLATES[i]); }
+function fcStartPlan(id){
+  const person = getActivePerson(); if(!person) return;
+  const p = ensureCoach(person).plans.find(x => x.id === id);
+  if(p) fcStartWorkoutFrom(p);
+}
+function fcActiveWorkoutHtml(){
+  const a = state.fitness.activeWorkout;
+  let html = `<div class="fc-card" style="border:2px solid var(--fitness-accent);">
+    <div class="fc-spread"><h3 style="margin:0;">🏋️ ${esc(a.name)}</h3><span class="pill pill-active">進行中</span></div>
+    <p class="fc-muted">填重量（kg，徒手留空）與次數，完成一組就打勾，會自動跳出 60 秒休息計時。</p>
+    <div style="display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0;">
+      <span class="fc-muted">休息計時：</span>
+      ${[30,60,90,120].map(s => `<button class="btn btn-ghost btn-sm" onclick="fcTimerStart(${s})">${s}秒</button>`).join('')}
+    </div>`;
+  a.exercises.forEach((e,ei) => {
+    html += `<div class="subtab-h" style="color:var(--fitness-accent-dark);margin-top:.8rem;">${esc(e.name)}</div>
+      <div class="fc-set-row fc-muted"><span>組</span><span style="text-align:center;">重量 kg</span>
+      <span style="text-align:center;">次數／秒</span><span></span></div>` +
+      e.sets.map((s,si) => `<div class="fc-set-row"><span class="fc-muted">${si+1}</span>
+        <input class="fc-input" type="number" step="0.5" placeholder="—" value="${esc(s.weight)}"
+          onchange="fcSetField(${ei},${si},'weight',this.value)">
+        <input class="fc-input" type="number" placeholder="次數" value="${esc(s.reps)}"
+          onchange="fcSetField(${ei},${si},'reps',this.value)">
+        <button class="fc-set-check ${s.done ? 'done' : ''}" onclick="fcToggleSet(${ei},${si})">${s.done ? '✓' : '○'}</button>
+      </div>`).join('') +
+      `<div style="display:flex;gap:.45rem;">
+        <button class="btn btn-ghost btn-sm" onclick="fcAddSet(${ei})">➕ 加一組</button>
+        <button class="btn btn-ghost btn-sm" onclick="fcRemoveExercise(${ei})">移除動作</button>
+      </div>`;
+  });
+  html += `<div style="display:flex;gap:.5rem;margin-top:1rem;">
+      <input class="fc-input" id="fc-new-ex" placeholder="新增動作名稱" style="flex:1;">
+      <button class="btn btn-ghost btn-sm" onclick="fcAddExercise()">➕ 動作</button>
+    </div>
+    <div class="fc-grid2" style="margin-top:.8rem;">
+      <div class="field"><label>訓練分鐘（留空用實際時間）</label><input type="number" id="fc-a-min" placeholder="自動"></div>
+      <div class="field"><label>消耗大卡（留空自動估）</label><input type="number" id="fc-a-burn" placeholder="自動估計"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="fcFinishWorkout()">✅ 完成訓練並儲存</button>
+      <button class="btn btn-danger" onclick="fcCancelWorkout()">放棄這次訓練</button>
+    </div></div>`;
+  return html;
+}
+function fcSetField(ei, si, k, v){
+  const a = state.fitness.activeWorkout;
+  if(a && a.exercises[ei] && a.exercises[ei].sets[si]) a.exercises[ei].sets[si][k] = v;
+}
+function fcToggleSet(ei, si){
+  const a = state.fitness.activeWorkout; if(!a) return;
+  const s = a.exercises[ei].sets[si];
+  s.done = !s.done;
+  renderFitnessContent();
+  if(s.done) fcTimerStart(60);
+}
+function fcAddSet(ei){
+  const sets = state.fitness.activeWorkout.exercises[ei].sets;
+  const last = sets[sets.length-1] || { weight:'', reps:'' };
+  sets.push({ weight:last.weight, reps:last.reps, done:false });
+  renderFitnessContent();
+}
+function fcAddExercise(){
+  const name = val('fc-new-ex').trim();
+  if(!name){ showInfoModal('請輸入動作名稱。'); return; }
+  state.fitness.activeWorkout.exercises.push({ name,
+    sets:[{weight:'',reps:'',done:false},{weight:'',reps:'',done:false},{weight:'',reps:'',done:false}] });
+  renderFitnessContent();
+}
+function fcRemoveExercise(ei){
+  state.fitness.activeWorkout.exercises.splice(ei, 1);
+  renderFitnessContent();
+}
+async function fcFinishWorkout(){
+  const person = getActivePerson(); if(!person) return;
+  const a = state.fitness.activeWorkout; if(!a) return;
+  const mins = Number(val('fc-a-min')) || Math.max(1, fcR0((Date.now() - a.startedAt) / 60000));
+  const burn = Number(val('fc-a-burn')) || fcEstimateBurn(person, a.type, mins);
+  ensureCoach(person).workouts.push({ id:uid(), date:todayStr(), name:a.name, type:a.type,
+    durationMin:mins, burnKcal:burn, exercises:a.exercises, createdAt:Date.now(), updatedAt:Date.now() });
+  state.fitness.activeWorkout = null;
+  fcTimerStop();
+  await persistFitness();
+  renderFitnessContent();
+  showSyncBanner('🎉 訓練完成！' + mins + ' 分鐘，約消耗 ' + burn + ' 大卡', true);
+}
+function fcCancelWorkout(){
+  showConfirmModal('確定放棄這次訓練？已勾選的組數不會儲存。', () => {
+    state.fitness.activeWorkout = null;
+    fcTimerStop();
+    renderFitnessContent();
+  }, '確定放棄');
+}
+async function fcAddManualWorkout(){
+  const person = getActivePerson(); if(!person) return;
+  const name = val('fc-w-name').trim(), mins = Number(val('fc-w-min'));
+  const date = val('fc-w-date') || todayStr(), type = val('fc-w-type') || 'strength';
+  if(!name || !mins){ showInfoModal('請填運動名稱與分鐘數。'); return; }
+  const burn = Number(val('fc-w-burn')) || fcEstimateBurn(person, type, mins);
+  ensureCoach(person).workouts.push({ id:uid(), date, name, type, durationMin:mins,
+    burnKcal:burn, exercises:[], createdAt:Date.now(), updatedAt:Date.now() });
+  await persistFitness();
+  renderFitnessContent();
+  showSyncBanner('✅ 已加入運動紀錄', true);
+}
+function fcDeleteWorkout(id){
+  const person = getActivePerson(); if(!person) return;
+  const w = ensureCoach(person).workouts.find(x => x.id === id);
+  if(!w) return;
+  showConfirmModal('刪除「' + w.name + '」這筆訓練紀錄？', async () => {
+    w.deleted = true; w.updatedAt = Date.now();
+    await persistFitness();
+    renderFitnessContent();
+  }, '確定刪除');
+}
+async function fcSavePlan(){
+  const person = getActivePerson(); if(!person) return;
+  const name = val('fc-pl-name').trim();
+  if(!name){ showInfoModal('請填課表名稱。'); return; }
+  const exercises = val('fc-pl-ex').split('\n').map(s => s.trim()).filter(Boolean).map(line => {
+    const m = line.match(/^(.*?)\s*(\d+)\s*[x×]\s*(\d+)$/);
+    return m ? { name:m[1].trim(), sets:Number(m[2]), reps:Number(m[3]), weight:'' }
+             : { name:line, sets:3, reps:12, weight:'' };
+  });
+  if(!exercises.length){ showInfoModal('至少要有一個動作。'); return; }
+  ensureCoach(person).plans.push({ id:uid(), name, type:val('fc-pl-type') || 'strength',
+    exercises, createdAt:Date.now(), updatedAt:Date.now() });
+  await persistFitness();
+  renderFitnessContent();
+  showSyncBanner('✅ 課表已儲存', true);
+}
+function fcDeletePlan(id){
+  const person = getActivePerson(); if(!person) return;
+  const p = ensureCoach(person).plans.find(x => x.id === id);
+  if(!p) return;
+  showConfirmModal('刪除課表「' + p.name + '」？', async () => {
+    p.deleted = true; p.updatedAt = Date.now();
+    await persistFitness();
+    renderFitnessContent();
+  }, '確定刪除');
+}
+/* ---- 休息倒數計時 ---- */
+let _fcTimerInt = null, _fcTimerEnd = 0;
+function fcTimerStart(sec){
+  _fcTimerEnd = Date.now() + sec * 1000;
+  const bar = document.getElementById('fc-timer-bar');
+  if(bar) bar.classList.remove('hidden');
+  clearInterval(_fcTimerInt);
+  fcTimerTick();
+  _fcTimerInt = setInterval(fcTimerTick, 250);
+}
+function fcTimerTick(){
+  const left = Math.max(0, Math.ceil((_fcTimerEnd - Date.now()) / 1000));
+  const el = document.getElementById('fc-timer-text');
+  if(el) el.textContent = '⏱️ 休息 ' + Math.floor(left/60) + ':' + String(left % 60).padStart(2, '0');
+  if(left <= 0){
+    fcTimerStop();
+    showSyncBanner('⏰ 休息結束，下一組！', true);
+    if(navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = 880; g.gain.value = 0.15;
+      o.start(); o.stop(ctx.currentTime + 0.4);
+    }catch(e){}
+  }
+}
+function fcTimerAdd(sec){ _fcTimerEnd += sec * 1000; fcTimerTick(); }
+function fcTimerStop(){
+  clearInterval(_fcTimerInt); _fcTimerInt = null;
+  const bar = document.getElementById('fc-timer-bar');
+  if(bar) bar.classList.add('hidden');
+}
+
+/* ---- 身體（寫入既有 logs，同日合併更新） ---- */
+function fcBodyHtml(person){
+  const logs = [...(person.logs || [])].sort((a,b) => (a.date || '').localeCompare(b.date || ''));
+  const last = logs[logs.length-1] || {};
+  const todayLog = logs.find(l => l.date === todayStr()) || {};
+  const metricKey = state.fitness.chartMetric || 'weight';
+  const m = FITNESS_METRICS.find(x => x[0] === metricKey) || FITNESS_METRICS[0];
+  const field = (id, label, cur, prev) => `<div class="field"><label>${label}</label>
+    <input type="number" step="0.1" id="${id}" value="${cur !== undefined ? cur : ''}"
+      placeholder="${prev !== undefined ? '上次 ' + prev : ''}"></div>`;
+  return `<div class="fc-card"><h3>📏 記錄身體數據</h3>
+    <p class="fc-muted">只填有量到的就好，會存進「每日紀錄」的 logs；同一天再存一次會更新當天那筆、不會重複新增，也不會蓋掉當天的飲食／運動欄位。</p>
+    <div class="fc-grid2" style="margin-top:.7rem;">
+      <div class="field"><label>日期</label><input type="date" id="fc-b-date" value="${todayStr()}" max="${todayStr()}"></div>
+      ${field('fc-b-weight', '體重（kg）', todayLog.weight, last.weight)}
+      ${field('fc-b-bodyfat', '體脂（%）', todayLog.bodyFat, last.bodyFat)}
+      ${field('fc-b-waist', '腰圍（cm）', todayLog.waist, last.waist)}
+      ${field('fc-b-hip', '臀圍（cm）', todayLog.hip, last.hip)}
+      ${field('fc-b-bmi', 'BMI', todayLog.bmi, last.bmi)}
+    </div>
+    <button class="btn btn-primary" onclick="fcSaveBody()">💾 儲存身體紀錄</button>
+  </div>
+  <div class="fc-card"><h3>📈 趨勢圖</h3>
+    <div class="fc-seg">${FITNESS_METRICS.map(x =>
+      `<button class="pill ${x[0]===metricKey?'pill-active':''}" onclick="state.fitness.chartMetric='${x[0]}';renderFitnessContent();">${x[1]}</button>`).join('')}
+    </div>
+    <div class="trend-chart-wrap">${buildTrendChartSvg(person.logs, metricKey, m[2])}</div>
+  </div>`;
+}
+async function fcSaveBody(){
+  const person = getActivePerson(); if(!person) return;
+  const date = val('fc-b-date') || todayStr();
+  const vals = {};
+  [['weight','fc-b-weight'],['bodyFat','fc-b-bodyfat'],['waist','fc-b-waist'],
+   ['hip','fc-b-hip'],['bmi','fc-b-bmi']].forEach(([k,id]) => {
+    const v = val(id);
+    if(v !== '' && Number(v) > 0) vals[k] = fcR1(v);
+  });
+  if(!Object.keys(vals).length){ showInfoModal('至少填一個數值（體重／體脂／腰圍…）。'); return; }
+  if(!person.logs) person.logs = [];
+  let log = person.logs.filter(l => l.date === date)
+    .sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
+  if(log){ Object.assign(log, vals); }
+  else { log = Object.assign({ id:uid(), date, createdAt:Date.now() }, vals); person.logs.push(log); }
+  const c = ensureCoach(person);
+  if(vals.weight && !c.profile.weight) c.profile.weight = vals.weight;
+  await persistFitness();
+  renderFitnessContent();
+  showSyncBanner('✅ 身體紀錄已儲存（' + fmtDate(date) + '）', true);
+}
+
+/* ---- 教練（期間統計 + AI 分析 + 既有聊天） ---- */
+function fcPeriodSummary(person, days){
+  const tg = fcCalcTargets(person), today = todayStr(), rows = [];
+  for(let i = days - 1; i >= 0; i--){
+    const date = addDaysStr(today, -i), t = fcDayTotals(person, date);
+    rows.push({ date, kcal:t.kcal, protein:t.protein, water:fcDayWater(person, date),
+      burn:fcDayBurn(person, date), workouts:fcDayWorkouts(person, date).length,
+      target: tg ? tg.kcal : 0 });
+  }
+  const logged = rows.filter(r => r.kcal > 0);
+  const avgLogged = k => logged.length ? fcR0(logged.reduce((s,r) => s + r[k], 0) / logged.length) : 0;
+  const from = addDaysStr(today, -(days - 1));
+  const wLogs = (person.logs || []).filter(l => l.date >= from && l.date <= today && Number(l.weight) > 0)
+    .sort((a,b) => (a.date || '').localeCompare(b.date || ''));
+  return { rows, loggedDays:logged.length, avgKcal:avgLogged('kcal'), avgProtein:avgLogged('protein'),
+    avgWater:fcR0(rows.reduce((s,r) => s + r.water, 0) / days),
+    workoutCount:rows.reduce((s,r) => s + r.workouts, 0),
+    workoutDays:rows.filter(r => r.workouts > 0).length,
+    totalBurn:rows.reduce((s,r) => s + r.burn, 0),
+    weightFirst:wLogs.length ? Number(wLogs[0].weight) : null,
+    weightLast:wLogs.length ? Number(wLogs[wLogs.length-1].weight) : null,
+    weightCount:wLogs.length };
+}
+function fcBarChartSvg(rows){
+  const W = 640, H = 220, padB = 30, padT = 22;
+  const max = Math.max(100, ...rows.map(d => Math.max(d.kcal, d.target || 0))) * 1.12;
+  const bw = (W - 20) / rows.length;
+  const Y = v => padT + (H - padT - padB) * (1 - v / max);
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">`;
+  rows.forEach((d,i) => {
+    const x = 10 + i*bw + bw*0.18, w = bw*0.64;
+    const over = d.target && d.kcal > d.target;
+    s += `<rect x="${x}" y="${Y(d.kcal)}" width="${w}" height="${Math.max(0, H-padB-Y(d.kcal))}" rx="6"
+      fill="${d.kcal === 0 ? '#E7EFEC' : over ? '#E2703A' : 'var(--fitness-accent)'}"/>`;
+    if(d.kcal && rows.length <= 14)
+      s += `<text x="${x+w/2}" y="${Y(d.kcal)-5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4a3f55">${fcR0(d.kcal)}</text>`;
+    if(rows.length <= 14 || i % 4 === 0 || i === rows.length - 1)
+      s += `<text x="${x+w/2}" y="${H-9}" text-anchor="middle" font-size="10.5" fill="#9c9284">${esc(fmtDateShortMD(d.date))}</text>`;
+    if(d.target)
+      s += `<line x1="${x-2}" x2="${x+w+2}" y1="${Y(d.target)}" y2="${Y(d.target)}" stroke="#33897D" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+  });
+  s += `</svg><p class="fc-muted" style="text-align:center;margin:.3rem 0 0;">虛線＝每日熱量目標 · 橘柱＝超標 · 灰柱＝沒紀錄</p>`;
+  return s;
+}
+function fcCoachSummaryText(person, days){
+  const sum = fcPeriodSummary(person, days || 7), tg = fcCalcTargets(person);
+  const c = ensureCoach(person), p = c.profile;
+  const goalLabel = { lose:'減脂', maintain:'維持', gain:'增肌' }[p.goalType] || p.goalType || '';
+  let s = `「${person.name}」${p.age ? p.age + '歲、' : ''}${p.height ? '身高' + p.height + 'cm、' : ''}` +
+    `目前體重約 ${fcLatestWeight(person) || p.weight || '?'}kg，目標${goalLabel || '未設定'}。`;
+  s += tg ? `每日目標 ${tg.kcal} 大卡、蛋白質 ${tg.protein}g、碳水 ${tg.carb}g、脂肪 ${tg.fat}g、水 ${tg.water}ml` +
+    (tg.tdee ? `，TDEE 約 ${tg.tdee}。` : '（手動目標）。') : '尚未設定每日目標。';
+  s += `近 ${days || 7} 天：有記飲食 ${sum.loggedDays} 天、平均 ${sum.avgKcal} 大卡／有記日、` +
+    `平均蛋白質 ${sum.avgProtein}g、平均喝水 ${sum.avgWater}ml、運動 ${sum.workoutCount} 次（${sum.workoutDays} 天、共消耗約 ${sum.totalBurn} 大卡）` +
+    (sum.weightCount >= 2 ? `、體重 ${sum.weightFirst}kg → ${sum.weightLast}kg。` : '。');
+  const t = fcDayTotals(person, todayStr());
+  s += `今日已攝取 ${fcR0(t.kcal)} 大卡、喝水 ${fcDayWater(person, todayStr())}ml、運動消耗 ${fcDayBurn(person, todayStr())} 大卡。`;
+  return s;
+}
+function fcCoachHtml(person){
+  const days = state.fitness.coachDays || 7;
+  const sum = fcPeriodSummary(person, days), tg = fcCalcTargets(person);
+  const wChange = (sum.weightCount >= 2) ? fcR1(sum.weightLast - sum.weightFirst) : null;
+  let html = `<div class="fc-seg">${[7,14,28].map(d =>
+    `<button class="pill ${days===d?'pill-active':''}" onclick="state.fitness.coachDays=${d};renderFitnessContent();">近 ${d} 天</button>`).join('')}
+  </div>`;
+  html += `<div class="fc-card"><h3>🍱 熱量攝取（近 ${days} 天）</h3>${fcBarChartSvg(sum.rows)}</div>`;
+  html += `<div class="fc-card"><h3>📊 期間統計</h3>
+    <div class="fc-grid3">
+      <div class="fc-stat"><div class="v">${sum.avgKcal || '—'}</div><div class="k">平均熱量／有記日（大卡）</div></div>
+      <div class="fc-stat"><div class="v">${sum.avgWater}</div><div class="k">平均喝水（ml／天）</div></div>
+      <div class="fc-stat"><div class="v">${sum.workoutCount}</div><div class="k">訓練次數（${sum.workoutDays} 天）</div></div>
+      <div class="fc-stat"><div class="v">${sum.loggedDays}/${days}</div><div class="k">有記飲食天數</div></div>
+      <div class="fc-stat"><div class="v">${sum.avgProtein || '—'}g</div><div class="k">平均蛋白質／有記日</div></div>
+      <div class="fc-stat"><div class="v">${wChange === null ? '—' : (wChange > 0 ? '+' : '') + wChange + 'kg'}</div>
+        <div class="k">體重變化${sum.weightCount >= 2 ? `（${sum.weightFirst} → ${sum.weightLast}kg）` : '（期間內需 2 筆體重）'}</div></div>
+    </div>
+    ${tg ? `<p class="fc-muted" style="margin-top:.7rem;">每日目標：${tg.kcal} 大卡／蛋白質 ${tg.protein}g／水 ${tg.water}ml</p>`
+         : `<p class="fc-muted" style="margin-top:.7rem;">還沒設定個人檔案，先到「今日」設定，統計才有目標可對照。</p>`}
+  </div>`;
+  html += `<div class="fc-card"><h3>🤖 AI 教練分析</h3>
+    ${fcAiNoticeHtml(false)}
+    <button class="btn btn-primary" ${fcAiReady() ? '' : 'disabled style="opacity:.45;"'}
+      onclick="fcAiAnalysis(this)">✨ 分析我近 ${days} 天的表現</button>
+    <div id="fc-ai-analysis-box" style="margin-top:.8rem;">
+      ${state.fitness.coachAnalysis ? `<div class="fc-tip" style="white-space:pre-wrap;">${esc(state.fitness.coachAnalysis)}</div>` : ''}
+    </div>
+  </div>`;
+  html += `<div class="fc-card"><h3>💬 問教練</h3>
+    <p class="fc-muted">沿用原本的教練聊天，教練會參考目標、最近的每日紀錄與上面的飲食運動統計來回答。</p>
+    <button class="btn btn-primary" onclick="openCoachChatModal()">💬 跟${esc(person.name)}的教練聊聊</button>
+  </div>`;
+  return html;
+}
+async function fcAiAnalysis(btn){
+  const person = getActivePerson(); if(!person) return;
+  const days = state.fitness.coachDays || 7;
+  const sum = fcPeriodSummary(person, days);
+  const detail = sum.rows.map(r =>
+    `${r.date} 攝取${fcR0(r.kcal)}大卡 蛋白${fcR0(r.protein)}g 水${r.water}ml 運動${r.workouts}次/消耗${r.burn}`).join('\n');
+  if(btn){ btn.disabled = true; btn.textContent = 'AI 分析中…'; }
+  try{
+    const out = await callAiChat([{ role:'user', text:
+      `你是溫暖務實的飲食運動教練，用繁體中文分析使用者近${days}天紀錄。\n${fcCoachSummaryText(person, days)}\n` +
+      `每日紀錄（攝取 0 代表沒記錄，不代表沒吃）：\n${detail}\n` +
+      '請給：1) 整體評價 2) 做得好的地方 3) 最值得改的 1-2 件事（具體可執行）4) 下週小目標。語氣鼓勵、不責備、不做醫療診斷，約 300 字內。' }]);
+    state.fitness.coachAnalysis = out.trim();
+    renderFitnessContent();
+  }catch(e){
+    const box = document.getElementById('fc-ai-analysis-box');
+    if(box) box.innerHTML = `<div class="fc-notice">⚠️ ${esc(e.message)}</div>`;
+    if(btn){ btn.disabled = false; btn.textContent = `✨ 分析我近 ${days} 天的表現`; }
+  }
 }
 
 /* ---- AI coach (Gemini / GPT) ---- */
@@ -2783,7 +3895,7 @@ function goalLinesFor(person){
   return lines;
 }
 function buildCoachChatMessages(person){
-  const context = `你是一位親切、專業的健身與飲食教練，服務對象是「${person.name}」。\n目前的目標：${goalLinesFor(person).join('、') || '尚未設定，可以先跟使用者討論怎麼訂目標'}\n最近的紀錄（最新幾筆）：\n${recentLogsSummary(person) || '（目前還沒有任何紀錄）'}\n\n接下來請用繁體中文，跟使用者討論健身目標、飲食、訓練計畫等相關問題，語氣親切、具體、務實，會參考上面的目標與紀錄給建議。`;
+  const context = `你是一位親切、專業的健身與飲食教練，服務對象是「${person.name}」。\n目前的目標：${goalLinesFor(person).join('、') || '尚未設定，可以先跟使用者討論怎麼訂目標'}\n飲食運動教練統計：${fcCoachSummaryText(person, 7)}\n最近的紀錄（最新幾筆）：\n${recentLogsSummary(person) || '（目前還沒有任何紀錄）'}\n\n接下來請用繁體中文，跟使用者討論健身目標、飲食、訓練計畫等相關問題，語氣親切、具體、務實，會參考上面的目標與紀錄給建議。不做醫療診斷，有健康疑慮建議就醫。`;
   const messages = [
     { role:'user', text: context },
     { role:'model', text: `好的，我了解${person.name}目前的狀況了！我們可以先聊聊要怎麼設定目標和訓練計畫，或者你想先問什麼都可以喔。` },
