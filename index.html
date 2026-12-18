@@ -973,7 +973,7 @@ async function saveEntries(moduleKey, arr){
 
 /* ---- app settings (GitHub sync config) ---- */
 const SETTINGS_KEY = 'app:settings';
-const APP_VERSION = 'v4.6';
+const APP_VERSION = 'v4.7';
 let _appSettings = {};
 let _syncState = 'unset'; // unset | ok | warn | err
 async function getAppSettings(){
@@ -1003,7 +1003,7 @@ function githubApiUrl(){
   return `https://api.github.com/repos/${githubOwner()}/${githubRepoName()}/contents/${pathParts}`;
 }
 async function githubGetFile(){
-  const res = await fetch(githubApiUrl() + '?ref=' + encodeURIComponent(githubBranch()), {
+  const res = await fetch(githubApiUrl() + '?ref=' + encodeURIComponent(githubBranch()) + '&_=' + Date.now(), {
     headers: { 'Authorization': 'token ' + _appSettings.githubToken, 'Accept': 'application/vnd.github+json' },
     cache: 'no-store'
   });
@@ -1438,7 +1438,7 @@ async function pushToGithub(){
       await applySnapshotRaw(merged); // 雲端獨有的紀錄也補回本機
       break;
     }catch(e){
-      if(e.status === 409 && attempt < 3) continue; // 重新讀雲端再合併
+      if((e.status === 409 || e.status === 422) && attempt < 6){ await new Promise(r=>setTimeout(r, 800*attempt)); continue; } // 版本衝突：等一下重新讀雲端再合併
       throw e;
     }
   }
